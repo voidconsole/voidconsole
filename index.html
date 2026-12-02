@@ -1,0 +1,1582 @@
+<title>Satwik Bhusanur</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a rabbit hole. Seven rooms recur on a continuously descending, irregular path. Each room is smaller than the one before it and the camera zooms as it moves, so the room you reach is always at reading size. Every pass through the rooms bends differently and continues deeper rather than closing a loop. Reading mode turns the same content into an ordinary page. Beige ground, one faint orange electric field behind everything. System fonts only. */
+:root{
+  --bg:#eee6d5;
+  --ink:#26221b;
+  --ink-2:#675e4f;
+  --rule:#d5cab4;
+  --accent:#a63f09;
+  --glow:#e2611a;
+  --field-rgb:226 97 26;
+  --plate:rgb(238 230 213/.86);
+  --veil:rgb(238 230 213/.9);
+  --vig:rgb(110 80 30/.11);
+  --thumb:#bcae93;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --top:calc(2.9rem + env(safe-area-inset-top,0px));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 1rem/1.6 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+::selection{background:rgb(var(--field-rgb)/.28)}
+button{font:inherit}
+/* scrollbars: thin, beige, quiet; the same everywhere the page scrolls */
+html,.dp{scrollbar-width:thin;scrollbar-color:var(--thumb) var(--bg)}
+html::-webkit-scrollbar,.dp::-webkit-scrollbar{width:9px;height:9px}
+html::-webkit-scrollbar-track,.dp::-webkit-scrollbar-track{background:var(--bg)}
+html::-webkit-scrollbar-thumb,.dp::-webkit-scrollbar-thumb{background:var(--thumb);border:2px solid var(--bg);border-radius:6px}
+html::-webkit-scrollbar-thumb:hover,.dp::-webkit-scrollbar-thumb:hover{background:var(--ink-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.vig{display:none}
+
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;z-index:5;height:var(--top);padding-top:env(safe-area-inset-top,0px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;justify-content:space-between;gap:1rem;background:var(--bg);border-bottom:1px solid var(--rule)}
+.me{font-weight:600;letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:1.3rem;overflow-x:auto;scrollbar-width:none;min-width:0;margin-left:auto}
+nav::-webkit-scrollbar{display:none}
+nav a{font:.72rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;white-space:nowrap;padding-block:.75rem}
+nav a:hover,nav a.on{color:var(--accent)}
+.modebtn{flex:none;font:.68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);background:transparent;border:1px solid var(--rule);border-radius:2px;padding:.5rem .6rem;cursor:pointer;white-space:nowrap}
+.modebtn:hover{border-color:var(--accent);color:var(--accent)}
+.modebtn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+
+/* plain stacked page until the script switches on the map, and in reading mode */
+.viewport{position:relative;padding-top:var(--top)}
+.world{position:relative}
+.room{position:relative;margin:1.4rem auto;max-width:1100px;scroll-margin-top:calc(var(--top) + 8px)}
+html.map,html.map body{height:100%;overflow:hidden}
+html.dimopen,html.dimopen body{overflow:hidden}
+html.map .viewport{position:fixed;left:0;right:0;top:var(--top);bottom:0;padding:0;overflow:hidden;overflow:clip;touch-action:none;cursor:auto;z-index:1}
+html.map .world{position:absolute;inset:0;z-index:1}
+html.map .room{position:absolute;left:0;top:0;margin:0;max-width:none;transform-origin:0 0;visibility:hidden}
+html.map .vig{display:block;position:fixed;inset:var(--top) 0 0 0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 52%,var(--vig) 100%)}
+.trail{display:none}
+html.map .trail{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible}
+.trail path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:miter}
+#trail-path{stroke:#b8805a;stroke-dasharray:6 8;opacity:.55}
+#trail-path2{display:none}
+
+/* rooms */
+.room{background:var(--plate);border:1px solid var(--rule);padding:clamp(1.3rem,3vw,2.6rem)}
+.room::before,.room::after{content:"";position:absolute;width:15px;height:15px;pointer-events:none}
+.room::before{left:-6px;top:-6px;border-left:1px solid var(--ink-2);border-top:1px solid var(--ink-2)}
+.room::after{right:-6px;bottom:-6px;border-right:1px solid var(--ink-2);border-bottom:1px solid var(--ink-2)}
+.rh{display:flex;justify-content:space-between;gap:1rem;margin-bottom:1.5rem;font:.72rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.rh .nm{color:var(--accent)}
+.rh .ref{color:var(--ink-2)}
+h2{font-weight:300;font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+h3{font-size:1rem;font-weight:600;letter-spacing:-.005em}
+.sub{margin-top:.7rem;color:var(--ink-2);max-width:40rem}
+.tag{display:inline-block;font:.64rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent);border:1px solid rgb(var(--field-rgb)/.5);border-radius:2px;padding:.22rem .4rem;vertical-align:.15em;margin-left:.5rem;white-space:nowrap}
+
+/* origin */
+h1{font-weight:300;font-size:clamp(2.6rem,7.5vw,5.2rem);line-height:1;letter-spacing:-.04em;text-wrap:balance}
+.lede{margin-top:1.8rem;font-size:clamp(1.08rem,2.2vw,1.35rem);line-height:1.5;max-width:40rem;text-wrap:pretty}
+.p2{margin-top:1rem;color:var(--ink-2);max-width:38rem}
+.hint{margin-top:1.6rem;font:.78rem/1.6 var(--mono);color:var(--ink-2);max-width:38rem}
+.reach{margin-top:2rem;padding-top:1.2rem;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.4rem}
+.reach code{font:1rem var(--mono);user-select:all}
+button.copy{font:.72rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--ink-2);border-radius:2px;padding:.45rem .7rem;cursor:pointer}
+button.copy:hover{border-color:var(--accent);color:var(--accent)}
+
+/* axioms */
+.ax{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:2.2rem}
+.axiom{padding:0 1.2rem;border-left:1px solid var(--rule)}
+.axiom:first-child{border-left:0;padding-left:0}
+.axiom:last-child{padding-right:0}
+.axiom svg{width:56px;height:56px;display:block;stroke:var(--ink);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.axiom svg .a{stroke:var(--glow)}
+.axiom svg .d{fill:var(--ink);stroke:none}
+.axiom .n{margin-top:1.5rem;font:.7rem/1 var(--mono);letter-spacing:.12em;color:var(--ink-2)}
+.axiom h3{margin-top:.5rem;font-size:1.6rem;font-weight:300;letter-spacing:-.02em;line-height:1.1}
+.axiom p{margin-top:.9rem;color:var(--ink-2);font-size:.95rem;line-height:1.6}
+
+/* details */
+.dt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem 2.8rem;margin-top:1.8rem}
+.dt>div{min-width:0}
+.k{font:500 .72rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);padding-bottom:.7rem;border-bottom:1px solid var(--ink-2);margin-bottom:.9rem}
+.dt p{color:var(--ink-2)}
+.dt p+p{margin-top:.8rem}
+.habits{margin-top:1rem}
+.habits li{padding-block:.6rem;border-top:1px solid var(--rule)}
+.habits b{display:block;font-weight:600}
+.habits span{color:var(--ink-2);font-size:.92rem}
+.fill{font-style:italic;color:var(--ink-2)}
+.edu li{padding-block:.7rem;border-top:1px solid var(--rule)}
+.edu li:first-child{border-top:0;padding-top:0}
+.skg+.skg{margin-top:1.2rem}
+.skg h4{font:500 .68rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin-bottom:.5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem}
+.chips li{font:.72rem/1.4 var(--mono);padding:.2rem .5rem;border:1px solid var(--rule);border-radius:2px}
+
+/* projects */
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr));gap:1.6rem 2.2rem;margin-top:2rem}
+.qs article{border-top:1px solid var(--ink-2);padding-top:.7rem;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.qs .q{margin-top:.4rem;font-size:1.12rem;font-weight:300;line-height:1.35;letter-spacing:-.01em}
+.qs .d{margin-top:.55rem;color:var(--ink-2);font-size:.9rem;line-height:1.5}
+.more{margin-top:auto;font:.68rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:transparent;border:1px solid rgb(var(--field-rgb)/.55);border-radius:2px;padding:.55rem .7rem;cursor:pointer;display:inline-flex;align-items:center;gap:.5rem}
+.qs .d+.more{margin-top:.9rem}
+.more:hover{background:rgb(var(--field-rgb)/.1);color:var(--ink);border-color:var(--accent)}
+
+/* credentials */
+.cred{margin-top:1.8rem}
+.cred li{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.2rem 1.6rem;padding-block:1rem;border-top:1px solid var(--rule)}
+.cred li:last-child{border-bottom:1px solid var(--rule)}
+.cred .kk{font:.7rem/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.cred p{color:var(--ink-2);margin-top:.15rem}
+.cred .empty p{font-style:italic;margin-top:0}
+.cred .empty .kk{opacity:.85}
+.meta{display:block;margin-top:.35rem;font:.68rem/1.4 var(--mono);letter-spacing:.04em;color:var(--ink-2)}
+
+/* knowledge */
+
+/* knowledge: a radial map */
+.kbar,.kscr{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem}
+.kbar{margin-top:1.2rem}
+#kq{font:.78rem/1.2 var(--mono);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink-2);border-radius:0;padding:.35rem .1rem;width:min(17rem,100%)}
+#kq::placeholder{color:var(--ink-2);opacity:.8}
+#kq:focus-visible{outline-offset:4px}
+.kcount,#kyo{font:.7rem/1.4 var(--mono);color:var(--ink-2)}
+#kyo{min-width:5.2rem;color:var(--ink)}
+.kinfo2{margin-top:.7rem;font:.68rem/1.5 var(--mono);color:var(--ink-2);max-width:60rem}
+.kgraph{margin-top:.4rem}
+.kgraph svg{display:block;width:100%;height:auto;overflow:visible}
+.hub{fill:var(--ink-2)}
+.sp{stroke:var(--ink-2);stroke-width:1;opacity:.4;transition:opacity .3s,stroke .2s}
+.ed{fill:none;stroke:var(--ink-2);stroke-width:.8;stroke-dasharray:1 4;stroke-linecap:round;opacity:.2;transition:opacity .3s,stroke .2s}
+.sp.gone,.ed.gone{opacity:0}
+.sp.lit{stroke:var(--glow);opacity:.9}
+.ed.lit{stroke:var(--glow);stroke-width:1.5;stroke-dasharray:none;opacity:.95}
+.hv .sp:not(.lit),.hv .ed:not(.lit){opacity:.07}
+.nd{cursor:pointer;transition:opacity .35s}
+.nd.gone{opacity:0;pointer-events:none}
+.nd .hit{fill:transparent;stroke:none}
+.nd .lb{font:10.5px var(--mono);fill:var(--ink-2);letter-spacing:.01em;pointer-events:none}
+.nd.fd .lb{font:600 10.5px var(--mono);fill:var(--ink);letter-spacing:.1em}
+.nd circle:not(.hit){fill:var(--bg);stroke:var(--rule);stroke-width:1.1;stroke-dasharray:2 3;transition:stroke .3s,fill .3s}
+.nd circle.rc{fill:none}
+.nd circle.on{stroke:var(--ink);stroke-dasharray:none;stroke-width:1.3}
+.nd circle.rc.on{fill:var(--ink)}
+.nd circle.rp{fill:var(--glow);stroke:none;stroke-dasharray:none}
+.hv .nd:not(.nbr){opacity:.28}
+.nd.off{opacity:.16}
+.nd.hit .lb{fill:var(--accent);font-weight:700}
+.nd:hover circle.on,.nd:focus-visible circle.on{stroke:var(--accent)}
+.nd:hover .lb,.nd:focus-visible .lb{fill:var(--accent)}
+.nd:focus{outline:none}
+.nd:focus-visible .hit{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:3 3}
+.kinfo{margin-top:.3rem;min-height:1.6em;font:.7rem/1.5 var(--mono);color:var(--ink-2)}
+.kleg{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;margin-top:.8rem;padding-top:.8rem;border-top:1px solid var(--rule);font:.7rem/1.5 var(--mono);color:var(--ink-2)}
+.kleg li{display:flex;align-items:center;gap:.4rem}
+.kleg b{color:var(--ink);font-weight:600}
+.kscr{margin-top:.9rem}
+#kplay{padding:.45rem .65rem}
+#kyr{flex:1 1 12rem;min-width:8rem;max-width:32rem;-webkit-appearance:none;appearance:none;height:18px;background:transparent;cursor:pointer}
+#kyr::-webkit-slider-runnable-track{height:1px;background:var(--ink-2)}
+#kyr::-moz-range-track{height:1px;background:var(--ink-2)}
+#kyr::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-6px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--accent)}
+#kyr::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--accent)}
+.unit{display:inline-flex;margin-left:auto;border:1px solid var(--rule);border-radius:2px}
+.unit button{display:grid;place-items:center;width:28px;height:26px;padding:0;background:transparent;border:0;color:var(--ink-2);cursor:pointer}
+.unit button+button{border-left:1px solid var(--rule)}
+.unit button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.unit button:hover{color:var(--ink)}
+.unit button[aria-checked="true"]{color:var(--accent);background:rgb(var(--field-rgb)/.12)}
+.klist{display:none;margin-top:1rem}
+.klist li.gone{display:none}
+.klist li.off{opacity:.35}
+.kfl{border-top:1px solid var(--rule)}
+.kfl>ul{margin:0 0 .6rem 1.6rem}
+.ki{width:100%;display:flex;align-items:center;gap:.7rem;text-align:left;background:transparent;border:0;padding:.4rem 0;color:var(--ink);cursor:pointer}
+.ki b{font-weight:600;display:block}
+.kif b{font-size:1rem}
+.ki .kd{font:.66rem/1.4 var(--mono);color:var(--ink-2)}
+.ki:hover b{color:var(--accent)}
+.gl2 circle{fill:none;stroke:var(--rule);stroke-width:1.3;stroke-dasharray:2 3}
+.gl2 circle.on{stroke:var(--ink);stroke-dasharray:none}
+.gl2 circle.rc.on{fill:var(--ink)}
+.gl2 circle.rp{fill:var(--glow);stroke:none}
+@media (max-width:700px){.kgraph{margin-inline:-.5rem}}
+.mob .nd .lb{font-size:17px}.mob .nd.fd .lb{font-size:16px}.mob .nd.sb .lb{display:none}.kgraph.hv .mob .nd.sb.nbr .lb{display:block}
+.sfl li{border-top:1px solid var(--rule)}
+.sfr{width:100%;display:flex;align-items:center;gap:.8rem;text-align:left;background:transparent;border:0;padding:.6rem 0;color:var(--ink);cursor:pointer}
+.sfr b{font-weight:600;display:block}
+.sfr:hover b{color:var(--accent)}
+.sfr .kd{font:.68rem/1.4 var(--mono);color:var(--ink-2)}
+
+.cred .cl{display:grid;gap:1.1rem;min-width:0}
+.cred .ce+.ce{padding-top:1.1rem;border-top:1px dashed var(--rule)}
+.cred .ce h3{font-weight:600;font-size:1.02rem;line-height:1.35}
+.py{font:.66rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);margin-top:.1rem}
+.qs+.grp{margin-top:3rem}
+.qs.sm{margin-top:1.2rem}
+.qs.sm .q{font-size:1rem}
+details.imp{margin-top:.5rem}
+details.imp summary{cursor:pointer;font:.68rem/1.4 var(--mono);letter-spacing:.06em;color:var(--accent);padding:.35rem 0;list-style:none}
+details.imp summary::-webkit-details-marker{display:none}
+details.imp summary::before{content:"+ ";}
+details.imp[open] summary::before{content:"− ";}
+details.imp[open] summary{margin-bottom:.2rem}
+details.imp .tl{margin-top:.2rem}
+details.imp .tp{opacity:.88}
+html.map [data-h]{display:none!important}
+html:not(.map) .fold-btn{display:none}
+.fold-btn{margin-top:1.2rem;font:.7rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:none;border:0;border-bottom:1px solid currentColor;padding:.3rem 0;cursor:pointer}
+.fold-btn:hover{color:var(--ink)}
+/* subject panel: a ladder of depth */
+.ladder{display:grid;gap:0;margin-left:.35rem;border-left:1px solid var(--ink-2)}
+.lv{position:relative;padding:0 0 1.1rem 1.2rem}
+.lv::before{content:"";position:absolute;left:-5px;top:.35rem;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--ink-2)}
+.lv:not(.none)::before{background:var(--ink)}
+.lv.none{opacity:.55;padding-bottom:.9rem}
+.lvh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.2rem 1rem}
+.lvn{font-weight:600}
+.lvy{font:.7rem/1.4 var(--mono);letter-spacing:.04em;color:var(--ink-2)}
+.lvd{font-size:.86rem;color:var(--ink-2);margin:.15rem 0 .5rem}
+.tl{padding:0}
+.tp{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem .8rem;padding:.3rem 0;font-size:.93rem}
+.tps{display:flex;flex-wrap:wrap;gap:.3rem}
+.pj{font:.66rem/1 var(--mono);letter-spacing:.04em;color:var(--accent);background:transparent;border:1px solid rgb(var(--field-rgb)/.45);border-radius:2px;padding:.32rem .45rem;cursor:pointer}
+.pj:hover{background:rgb(var(--field-rgb)/.12);color:var(--ink)}
+.tp>span:first-child{display:flex;gap:.6rem;min-width:0}
+.yr{flex:none;width:5.6rem;padding-top:.25rem;font:.66rem/1 var(--mono);color:var(--ink-2)}
+.tp.imp{font-style:italic;color:var(--ink-2)}
+.rel li:first-child{border-top:0;padding-top:0}
+.rel li{padding-block:.5rem;border-top:1px solid var(--rule);font-size:.92rem}
+.rel li button{margin-top:.35rem}
+.nt{color:var(--ink-2);font-size:.93rem}
+
+/* sparkbook */
+.ledger-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 1.5rem}
+.entries{margin-top:1.4rem}
+.entries li{border-top:1px solid var(--rule)}
+.entries li:last-child{border-bottom:1px solid var(--rule)}
+.entries .row{display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:.15rem 1.4rem;padding-block:.9rem;color:var(--ink);text-decoration:none}
+.entries .t{font-weight:600}
+.entries a.row:hover .t{color:var(--accent)}
+.when{font:.72rem/1.6 var(--mono);letter-spacing:.04em;color:var(--ink-2);padding-top:.2rem;font-variant-numeric:tabular-nums}
+.main{min-width:0;display:block}
+.line1{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem}
+.labels{display:flex;flex-wrap:wrap;gap:.3rem .7rem}
+.lab{font:.68rem/1.4 var(--mono);letter-spacing:.04em;color:var(--ink-2);display:inline-flex;align-items:center;gap:.35rem}
+.lab i{width:.28rem;height:.28rem;border-radius:50%;background:var(--glow);display:inline-block}
+.teaser{display:block;color:var(--ink-2);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.1rem}
+.note{font:.7rem/1.5 var(--mono);letter-spacing:.03em;color:var(--ink-2);margin-top:.9rem}
+
+/* project dimension */
+.dim{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--veil)}
+.dim[hidden]{display:none!important}
+.dp{position:relative;width:min(1040px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--rule);padding:clamp(1.2rem,3vw,2.4rem);animation:dimin .24s ease-out both}
+.dp::before,.dp::after{content:"";position:absolute;width:15px;height:15px;pointer-events:none}
+.dp::before{left:-1px;top:-1px;border-left:1px solid var(--ink-2);border-top:1px solid var(--ink-2)}
+.dp::after{right:-1px;bottom:-1px;border-right:1px solid var(--ink-2);border-bottom:1px solid var(--ink-2)}
+@keyframes dimin{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.dp:focus{outline:none}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.x{flex:none;font:.7rem/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink);background:transparent;border:1px solid var(--ink-2);border-radius:2px;padding:.55rem .75rem;cursor:pointer}
+.x:hover{border-color:var(--accent);color:var(--accent)}
+.dq{margin-top:1.1rem;font-size:clamp(1.15rem,2.4vw,1.55rem);font-weight:300;line-height:1.3;letter-spacing:-.015em;max-width:44rem}
+.dg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.8rem 2.8rem;margin-top:1.8rem}
+.dg>div{min-width:0}
+.dg p{color:var(--ink-2)}
+.uh{display:grid;gap:.1rem}
+.uh li{padding-block:.55rem;border-top:1px solid var(--rule)}
+.uh b{display:block;font-weight:600}
+.uh span{color:var(--ink-2);font-size:.93rem}
+.lt li{padding-block:.2rem;color:var(--ink-2);font-size:.93rem}
+.lt li::before{content:"→ ";color:var(--accent)}
+.k+.k,.dg .k:not(:first-child){margin-top:1.5rem}
+.layers{counter-reset:l}
+.layers li{position:relative;padding:.6rem .8rem .6rem 2.7rem;border:1px solid var(--rule);margin-top:-1px;background:var(--plate);font-size:.92rem}
+.layers li::before{counter-increment:l;content:"L" counter(l);position:absolute;left:.75rem;top:.75rem;font:.64rem/1.4 var(--mono);color:var(--accent)}
+.layers li:last-child{border-color:var(--ink-2)}
+.dlinks{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
+.dn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem;margin-top:2rem;padding-top:1rem;border-top:1px solid var(--rule)}
+
+.dn .x{max-width:100%;text-align:left;line-height:1.35}
+
+/* field readout */
+.hud{position:fixed;right:0;bottom:0;z-index:4;margin:0 max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) 0;padding:.4rem .65rem;font:.68rem/1 var(--mono);letter-spacing:.05em;color:var(--ink-2);background:rgb(238 230 213/.9);border:1px solid var(--rule);border-radius:2px;font-variant-numeric:tabular-nums;white-space:pre;pointer-events:none}
+html:not(.map) .hud{display:none}
+@media (hover:none){.hud{display:none}}
+
+/* vertical timeline for narrow screens and reading mode */
+@media (max-width:999px){
+  .ax{grid-template-columns:minmax(0,1fr)}
+  .axiom{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:1.1rem;border-left:0;border-top:1px solid var(--rule);padding:1.2rem 0}
+  .axiom:first-child{padding-left:0}
+  .axiom svg{grid-column:1;grid-row:1/span3}
+  .axiom .n,.axiom h3,.axiom p{grid-column:2}
+  .axiom .n{margin-top:0}
+  .axiom h3{margin-top:.35rem}
+  .dt{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:820px){.dg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .cred li,.entries .row{grid-template-columns:minmax(0,1fr)}
+  .me{font-size:.9rem}
+  .modebtn{padding:.45rem .5rem}
+}
+@media (prefers-reduced-motion:reduce){.dp{animation:none}html{scroll-behavior:auto}}
+</style>
+<script>
+(function(){var m=null;try{m=localStorage.getItem('mode')}catch(e){}
+var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+if(m==='plain'||(!m&&rm))return;document.documentElement.classList.add('map')})();
+</script>
+
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="vig" aria-hidden="true"></div>
+<div class="hud" id="hud" aria-hidden="true">q · idle</div>
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+
+<header class="bar">
+  <a class="me" href="#origin" data-room="origin">Satwik Bhusanur</a>
+  <nav id="nav" aria-label="Rooms">
+    <a href="#origin" data-room="origin">Origin</a>
+    <a href="#axioms" data-room="axioms">Axioms</a>
+    <a href="#details" data-room="details">Details</a>
+    <a href="#work" data-room="work">Working on</a>
+    <a href="#credentials" data-room="credentials">Credentials</a>
+    <a href="#knowledge" data-room="knowledge">Knowledge</a>
+    <a href="#sparkbook" data-room="sparkbook">Sparkbook</a>
+  </nav>
+  <button class="modebtn" id="modebtn" type="button" aria-pressed="false" title="Show the site as an ordinary scrolling page">Reading mode</button>
+</header>
+
+<div class="viewport" id="vp" role="main">
+<div class="world" id="world">
+
+<section class="room" id="origin" data-w="960" aria-labelledby="t-origin"><div class="in">
+  <div class="rh"><span class="nm">Origin</span><span class="ref">1 / 7</span></div>
+  <h1 id="t-origin">Satwik Bhusanur</h1>
+  <p class="lede">I make things that cross layers: a programming language, a rocket flight controller, a private messenger that runs on a Raspberry Pi, a fluid built out of colliding particles.</p>
+  <p class="p2">I usually start at the lowest layer I can reach and keep building upward until a person could use the result. Most of the projects here started as a question.</p>
+  <p class="hint">Scroll or swipe down, or press the arrow keys, to fall deeper. The path through the rooms is new every time the page loads, and again on every lap. Keys 1 to 7 jump straight to a room. Reading mode in the top bar turns all of this into an ordinary page.</p>
+  <div class="reach">
+    <code id="mail">satwik.bhusanur@gmail.com</code>
+    <button class="copy" id="copy" type="button">Copy</button>
+    <a href="https://linkedin.com/in/satwikbhusanur">LinkedIn</a>
+    <a href="https://github.com/voidconsole">GitHub</a>
+  </div>
+</div></section>
+
+<section class="room" id="axioms" data-w="1260" aria-labelledby="t-axioms"><div class="in">
+  <div class="rh"><span class="nm">Axioms</span><span class="ref">2 / 7</span></div>
+  <h2 id="t-axioms">The Axioms</h2>
+  <p class="sub">The philosophy I go by.</p>
+  <div class="ax">
+    <article class="axiom">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle class="a" cx="28" cy="28" r="22"/><circle class="d" cx="16" cy="16" r="1.8"/><circle class="d" cx="28" cy="16" r="1.8"/><circle class="d" cx="40" cy="16" r="1.8"/><circle class="d" cx="16" cy="28" r="1.8"/><circle class="d" cx="28" cy="28" r="1.8"/><circle class="d" cx="40" cy="28" r="1.8"/><circle class="d" cx="16" cy="40" r="1.8"/><circle class="d" cx="28" cy="40" r="1.8"/><circle class="d" cx="40" cy="40" r="1.8"/></svg>
+      <div class="n">1</div><h3>Gestalt</h3>
+      <p>Complexity emerges from simplicity; the whole carries a soul no isolated part possesses.</p>
+    </article>
+    <article class="axiom">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M4 14q6-9 12 0t12 0 12 0 12 0"/><path class="a" d="M4 28q6 9 12 0t12 0 12 0 12 0"/><path d="M4 42q6-9 12 0t12 0 12 0 12 0"/></svg>
+      <div class="n">2</div><h3>Symphony</h3>
+      <p>Independent systems moving in deliberate, frictionless harmony toward a larger composition.</p>
+    </article>
+    <article class="axiom">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path class="a" d="M28 5c2 10 13 14 13 27a13 13 0 0 1-26 0c0-8 5-11 8-17 1 6 3 7 5 7 1-4 0-11 0-17z"/><path d="M28 40c-3 0-5-2-5-5 0-3 3-5 5-9 2 4 5 6 5 9 0 3-2 5-5 5z"/></svg>
+      <div class="n">3</div><h3>Prometheus</h3>
+      <p>The audacity to ask why, steal fire, and forge an unscripted path for the sheer wonder of it.</p>
+    </article>
+    <article class="axiom">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M10 42L26 30 24 12M26 30L46 18M26 30L46 44M10 42L46 44M24 12L46 18"/><circle class="a" cx="26" cy="30" r="4"/><circle cx="10" cy="42" r="3"/><circle cx="24" cy="12" r="3"/><circle cx="46" cy="18" r="3"/><circle cx="46" cy="44" r="3"/></svg>
+      <div class="n">4</div><h3>Aether</h3>
+      <p>The invisible connective tissue bridging disparate stacks, disciplines, and ideas into one fabric.</p>
+    </article>
+    <article class="axiom">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="4" y="44" width="48" height="7"/><rect x="8" y="34" width="40" height="7"/><rect x="12" y="24" width="32" height="7"/><rect class="a" x="16" y="14" width="24" height="7"/></svg>
+      <div class="n">5</div><h3>Strata</h3>
+      <p>Systems built upon systems from the bedrock up—understanding and engineering every layer down to the bare metal.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="room" id="details" data-w="1240" aria-labelledby="t-details"><div class="in">
+  <div class="rh"><span class="nm">Details</span><span class="ref">3 / 7</span></div>
+  <h2 id="t-details">The rest of the picture</h2>
+  <div class="dt">
+    <div>
+      <h3 class="k">Why I build</h3>
+      <p>I like knowing what is underneath. A button sits on an engine, the engine sits on hardware, and I want to have built each of those layers at least once.</p>
+      <p>Many of my projects begin with a question I can’t settle by reading, so I build the thing and watch what it does.</p>
+      <ul class="habits">
+        <li><b>Derive it first</b><span>Collision, the fluid model and the Sudoku solver each start from the underlying math.</span></li>
+        <li><b>Own the trust</b><span>Devoid runs on a Pi I control, with certificates I issued.</span></li>
+        <li><b>Plan for failure early</b><span>Accelerus has interlocks and telemetry from the start, because a rocket can’t be paused.</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3 class="k">Education</h3>
+      <ul class="edu">
+        <li>CBSE, grade 0 to 12, 2014 to 2026. In grade 12 now, at Air Force School Yelahanka.</li>
+        <li>The full CBSE syllabus, plus the JEE, IMO and IPhO syllabi.</li>
+        <li>Advanced Diploma in Thermodynamics Engineering, IIT Kanpur, 2025.</li>
+        <li>Self-directed study across physics, mathematics and engineering.</li>
+      </ul>
+      <h3 class="k" style="margin-top:1.8rem">Experience</h3>
+      <ul class="edu" data-fold="3"><li>Full Stack Flutter Developer and Frontend Web Developer, DDoctor @ Asuji E Doctor</li><li>Frontend Web Developer, Systemic Altruism</li><li>Graphic Designer, ADORE, and freelance graphic design</li><li data-h>Science Leader, Air Force School Yelahanka</li><li data-h>Lead Organizer and Technical Director, Cosmic Circuits, 2026</li><li data-h>Founder, Nerdium, from Dec 2024</li><li data-h>Developer, CTO and founder at tech conferences, 2022 to 2026</li></ul>
+      <button class="fold-btn" type="button" aria-expanded="false" data-more="Show more" data-less="Show fewer">Show more</button>
+      <h3 class="k" style="margin-top:1.8rem">Fields</h3>
+      <p>Emergence, physics, design, computation, control systems, embedded engineering, cryptography, AI and simulation.</p>
+    </div>
+    <div>
+      <h3 class="k">Skillset</h3>
+      <div data-fold="3"><div class="skg"><h4>Languages</h4><ul class="chips"><li>JavaScript</li><li>Python</li><li>C</li><li>C++</li><li>Dart</li><li>SQL</li><li>HTML5</li><li>CSS3</li><li>Bash</li><li>Julia</li><li>MATLAB</li><li>Windows Batch</li><li>Tars</li></ul></div><div class="skg"><h4>Domains</h4><ul class="chips"><li>Language design</li><li>Computational physics</li><li>Embedded systems</li><li>Control systems</li><li>Cryptography</li><li>Simulation engineering</li><li>Real-time infrastructure</li><li>Rendering systems</li><li>Human-computer interaction</li><li>Procedural audio</li><li>Applied mathematics</li><li>Theoretical physics</li></ul></div><div class="skg"><h4>Frameworks and platforms</h4><ul class="chips"><li>React</li><li>React Native</li><li>Flutter</li><li>Node.js</li><li>Deno</li><li>Firebase</li><li>SQLite</li><li>NGINX</li><li>WebSockets</li><li>Vite</li><li>Tailwind</li><li>SASS</li><li>Selenium</li><li>Power Automate</li><li>MIT App Inventor</li><li>p5.js</li></ul></div><div class="skg" data-h><h4>Hardware and systems</h4><ul class="chips"><li>Arduino</li><li>STM32</li><li>ESP32 and ESP8266</li><li>Raspberry Pi</li><li>Bluetooth LE</li><li>PID control</li><li>Servo control</li><li>GPS</li><li>OpenSSL</li><li>X25519 and AES-256-GCM</li><li>Arch Linux</li><li>Kali Linux</li><li>Git</li></ul></div><div class="skg" data-h><h4>Design and media</h4><ul class="chips"><li>Figma</li><li>Photoshop</li><li>Blender</li><li>DaVinci Resolve</li><li>Fusion 360</li><li>Cura</li></ul></div><div class="skg" data-h><h4>Read comfortably</h4><ul class="chips"><li>TypeScript</li><li>Go</li><li>Rust</li><li>Java</li><li>Kotlin</li><li>Swift</li></ul></div></div>
+      <button class="fold-btn" type="button" aria-expanded="false" data-more="Show more" data-less="Show fewer">Show more</button>
+    </div>
+  </div>
+</div></section>
+
+<section class="room" id="work" data-w="1360" aria-labelledby="t-work"><div class="in">
+  <div class="rh"><span class="nm">Working on</span><span class="ref">4 / 7</span></div>
+  <h2 id="t-work">The projects, each with the question behind it</h2>
+  <p class="sub">Open any card to see how it works underneath.</p>
+  <div class="qs" data-fold="8"><article><p class="py">2025 –</p><h3>Tars<span class="tag">in progress</span></h3><p class="q">What changes if probability and time are part of the language itself?</p><p class="d">A stochastic, temporal programming language with an interpreter, a compiler, a CLI and a VS Code extension.</p><button class="more" type="button" data-p="tars" aria-haspopup="dialog" aria-label="Explore Tars further">Explore further <span aria-hidden="true">→</span></button></article><article><p class="py">Dec 2025 – 2026</p><h3>Devoid</h3><p class="q">Can two people talk privately without trusting anyone else’s server?</p><p class="d">Zero-knowledge messaging on a Raspberry Pi, using NGINX, X25519 key exchange and AES-256-GCM.</p><button class="more" type="button" data-p="devoid" aria-haspopup="dialog" aria-label="Explore Devoid further">Explore further <span aria-hidden="true">→</span></button></article><article><p class="py">Oct 2025 – 2026</p><h3>Fluid Engine</h3><p class="q">Does a fluid appear if all you simulate is collisions?</p><p class="d">A research engine testing whether large-scale flow can emerge from local elastic collisions, without Navier–Stokes.</p><button class="more" type="button" data-p="fluid" aria-haspopup="dialog" aria-label="Explore Fluid Engine further">Explore further <span aria-hidden="true">→</span></button></article><article><p class="py">2026 –</p><h3>Accelerus<span class="tag">in progress</span></h3><p class="q">Can a rocket stabilize itself on the way up and land under a parasail?</p><p class="d">An ascent and descent flight computer with active fin stabilization, multi-PID loops, telemetry and GPS-guided recovery.</p><button class="more" type="button" data-p="accelerus" aria-haspopup="dialog" aria-label="Explore Accelerus further">Explore further <span aria-hidden="true">→</span></button></article><article><p class="py">Sep 2023 – 2026</p><h3>Maglev Globe</h3><p class="q">How do you point a spinning globe at a country when nothing tells you where it is?</p><p class="d">A levitating globe, run over Bluetooth, that turns to a chosen country and matches its flag colors.</p><button class="more" type="button" data-p="maglev" aria-haspopup="dialog" aria-label="Explore Maglev Globe further">Explore further <span aria-hidden="true">→</span></button></article><article><p class="py">2025</p><h3>Collision</h3><p class="q">What does a physics engine look like when you derive every rule yourself?</p><p class="d">A 2D particle engine built on momentum transfer and elastic collisions. Fluid Engine runs on it.</p><button class="more" type="button" data-p="collision" aria-haspopup="dialog" aria-label="Explore Collision further">Explore further <span aria-hidden="true">→</span></button></article><article><p class="py">Jan 2025</p><h3>Varzone</h3><p class="q">Can arguing in public work as a game with rules?</p><p class="d">A real-time debate platform with factions, live voting, assigned roles and optional AI judging.</p><button class="more" type="button" data-p="varzone" aria-haspopup="dialog" aria-label="Explore Varzone further">Explore further <span aria-hidden="true">→</span></button></article><article><p class="py">2025 –</p><h3>Sonarium<span class="tag">in progress</span></h3><p class="q">Can where you stand change how a place feels, using sound alone?</p><p class="d">A procedural audio engine that maps position to layered music built to evoke specific emotions.</p><button class="more" type="button" data-p="sonarium" aria-haspopup="dialog" aria-label="Explore Sonarium further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">2026</p><h3>Now You See Me</h3><p class="q">How do you show an audience what measurement does to something probabilistic?</p><p class="d">A Science Gallery installation with rotating mirrors that stop at random when someone observes them.</p><button class="more" type="button" data-p="nysm" aria-haspopup="dialog" aria-label="Explore Now You See Me further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">2026</p><h3>Thermosynth</h3><p class="q">What does it take to turn a dumb hotplate into a precise temperature bed?</p><p class="d">A bimetal hotplate upgraded into a Wi-Fi-controlled temperature bed with a custom non-linear PID.</p><button class="more" type="button" data-p="thermo" aria-haspopup="dialog" aria-label="Explore Thermosynth further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">2024</p><h3>Sudoku Algorithm</h3><p class="q">Can a solver reason like a person instead of guessing and backtracking?</p><p class="d">Solves boards by constraint propagation and shows the possibilities it is tracking.</p><button class="more" type="button" data-p="sudoku" aria-haspopup="dialog" aria-label="Explore Sudoku Algorithm further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">Jan 2025</p><h3>Custom Canvas</h3><p class="q">How far can generated divs and CSS go as a renderer?</p><p class="d">A rendering engine that draws with DOM elements instead of the canvas API.</p><button class="more" type="button" data-p="canvas" aria-haspopup="dialog" aria-label="Explore Custom Canvas further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">2025</p><h3>NanoWatch</h3><p class="q">How much smartwatch fits on a tiny board?</p><p class="d">A watch platform with Bluetooth, low-power logic, a button interface and a built-in calculator.</p><button class="more" type="button" data-p="nano" aria-haspopup="dialog" aria-label="Explore NanoWatch further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">Feb – Apr 2024</p><h3>Smartlight</h3><p class="q">Can a room’s light follow whatever is on the screen?</p><p class="d">A two-mode RGB backlight: manual color, or ambient light that follows the screen.</p><button class="more" type="button" data-p="smartlight" aria-haspopup="dialog" aria-label="Explore Smartlight further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">2026</p><h3>Washware</h3><p class="q">How do you make a washing machine controller safe by construction?</p><p class="d">Firmware for a custom washing machine motherboard, built on a finite state machine.</p><button class="more" type="button" data-p="washware" aria-haspopup="dialog" aria-label="Explore Washware further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">Apr 2026</p><h3>Wormhole</h3><p class="q">How fast can a room full of people get a private, throwaway channel?</p><p class="d">An encrypted, ephemeral web communication platform, deployed in 12 hours for a hackathon.</p><button class="more" type="button" data-p="wormhole" aria-haspopup="dialog" aria-label="Explore Wormhole further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">Mar – Apr 2026</p><h3>Cosmic Circuits</h3><p class="q">Can a free hardware hackathon be run properly by students?</p><p class="d">A zero-cost hardware hackathon for 50+ student builders. I organized it and ran the technical side.</p><button class="more" type="button" data-p="cosmic" aria-haspopup="dialog" aria-label="Explore Cosmic Circuits further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">2025</p><h3>Matrix</h3><p class="q">Can a flat screen fake depth using only size, distance and speed?</p><p class="d">A 2D rendering experiment where depth appears from perspective scaling and parallax.</p><button class="more" type="button" data-p="matrix" aria-haspopup="dialog" aria-label="Explore Matrix further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">2024 –</p><h3>Autopost</h3><p class="q">What if a scheduler were as irregular as a person?</p><p class="d">An automated posting pipeline that analyzes, generates and distributes content on irregular timing.</p><button class="more" type="button" data-p="autopost" aria-haspopup="dialog" aria-label="Explore Autopost further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">Mar 2023</p><h3>Priceton Formula</h3><p class="q">How do you price something creative without just charging by the hour?</p><p class="d">A calculator for pricing creative work from time, materials, willingness to sell and frustration.</p><button class="more" type="button" data-p="priceton" aria-haspopup="dialog" aria-label="Explore Priceton Formula further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">Nov 2023</p><h3>From Soil To Stars</h3><p class="q">How humble were the beginnings of India’s space program?</p><p class="d">A fan-made video on the growth of India’s space research, from very humble beginnings.</p><button class="more" type="button" data-p="soil" aria-haspopup="dialog" aria-label="Explore From Soil To Stars further">Explore further <span aria-hidden="true">→</span></button></article><article data-h><p class="py">Oct – Dec 2025</p><h3>The Inevitable Consequence</h3><p class="q">Why is calculus taught as how, and almost never as why?</p><p class="d">A free 60-page book that takes calculus from counting dots on a stick to its advanced ideas.</p><button class="more" type="button" data-p="calcbook" aria-haspopup="dialog" aria-label="Explore The Inevitable Consequence further">Explore further <span aria-hidden="true">→</span></button></article></div>
+  <button class="fold-btn" type="button" aria-expanded="false" data-more="Show more projects" data-less="Show fewer">Show more projects</button>
+</div></section>
+<section class="room" id="credentials" data-w="940" aria-labelledby="t-cred"><div class="in">
+  <div class="rh"><span class="nm">Credentials</span><span class="ref">5 / 7</span></div>
+  <h2 id="t-cred">Credentials</h2>
+  <p class="sub">What others have certified, awarded or accepted, and the groups I have founded or led.</p>
+  <ul class="cred" data-fold="4"><li><span class="kk">Exhibited</span><div><div class="cl"><div class="ce"><h3>Now You See Me, Science Gallery</h3><p>Rotating mirrors that stop at random when someone observes them, built to show how measurement behaves in a probabilistic system.</p><span class="meta">2026</span></div></div></div></li>
+<li><span class="kk">Competitions</span><div><div class="cl"><div class="ce"><h3>ATL Marathon 2023, India’s top 100 teams</h3><p>Atal Innovation Mission</p><span class="meta">Sep 2023 · ID b35794eb-d599-4494-b201-d3ef21b7dbf4</span></div><div class="ce"><h3>ATL Marathon 2022, Karnataka’s top 10</h3><p>Atal Innovation Mission</p><span class="meta">Nov 2022 · ID 25d6eddd-fe8c-487d-bdbf-cd0a357bb945</span></div></div></div></li>
+<li><span class="kk">Programs</span><div><div class="cl" data-fold="3"><div class="ce"><h3>Advanced Diploma in Thermodynamics Engineering</h3><p>Indian Institute of Technology Kanpur</p><span class="meta">Jun 2025 · ID 2245-39097515</span></div><div class="ce"><h3>Princeton math program, third cohort</h3><span class="meta">2026</span></div><div class="ce"><h3>Entrepreneurship program, Dayananda Sagar University</h3><p>Invited to attend and to pitch to university students.</p><span class="meta">2023</span></div></div></div></li>
+<li><span class="kk">Certifications</span><div><div class="cl" data-fold="2"><div class="ce"><h3>JavaScript, top 10%</h3><p>TestDome</p><span class="meta">Sep 2023 · ID 5ef4dfe55450491881976eac2b8bbf3f</span></div><div class="ce"><h3>Advanced React</h3><p>Meta</p><span class="meta">Nov 2024 · ID MMIGBJFC8JDA</span></div><div class="ce" data-h><h3>React Fundamentals</h3><p>Meta</p><span class="meta">Oct 2024 · ID Y7GNGJ6J7YBZ</span></div><div class="ce" data-h><h3>GitHub Version Control System</h3><p>Meta</p><span class="meta">May 2024 · ID 66QB4M8F6J8M</span></div><div class="ce" data-h><h3>Diploma in HTML5, CSS3 and JavaScript</h3><p>Alison</p><span class="meta">Apr 2024 · ID 1462-39097515</span></div><div class="ce" data-h><h3>Programming in JavaScript</h3><p>Meta</p><span class="meta">Apr 2024</span></div><div class="ce" data-h><h3>Advanced HTML and CSS</h3><p>Meta</p><span class="meta">ID BC69MR9Z4U2T</span></div><div class="ce" data-h><h3>Front-End Development</h3><p>Meta</p><span class="meta"></span></div></div><button class="fold-btn" type="button" aria-expanded="false" data-more="Show more" data-less="Show fewer">Show more</button></div></li>
+<li data-h><span class="kk">Founded and led</span><div><div class="cl"><div class="ce"><h3>Cosmic Circuits, lead organizer and technical director</h3><p>A zero-cost hardware hackathon for 50+ student builders, with Hack Club and AMD as sponsors.</p><span class="meta">Mar – Apr 2026</span></div><div class="ce"><h3>Nerdium, founder</h3><p>An online community for people who like to learn deeply and build together.</p><span class="meta">Dec 2024 –</span></div><div class="ce"><h3>Nyrd, founder</h3><span class="meta">2025</span></div></div></div></li>
+<li data-h><span class="kk">At school</span><div><div class="cl"><div class="ce"><h3>Chief magazine editor</h3><span class="meta">2024</span></div><div class="ce"><h3>Science prefect and science club leader</h3><span class="meta">2021 – 2023</span></div><div class="ce"><h3>Activities team leader</h3><span class="meta">2019 – 2021</span></div><div class="ce"><h3>Elementary school captain</h3><span class="meta">2019</span></div><div class="ce"><h3>Academic excellence awards</h3><span class="meta">2017, 2018, 2022, 2024</span></div></div></div></li></ul>
+  <button class="fold-btn" type="button" aria-expanded="false" data-more="Show more" data-less="Show fewer">Show more</button>
+</div></section>
+
+<section class="room" id="knowledge" data-w="1200" aria-labelledby="t-know"><div class="in">
+  <div class="rh"><span class="nm">Knowledge</span><span class="ref">6 / 7</span></div>
+  <h2 id="t-know">How my mind got here</h2>
+  <p class="sub">Broad fields sit at the center and branch outward into subfields. Drag the year to see how it grew.</p>
+  <div class="kbar">
+    <label class="sr" for="kq">Find a topic</label>
+    <input id="kq" type="search" placeholder="Find: Lorentz, PID, Bluetooth…" autocomplete="off" spellcheck="false">
+    <button class="x" id="kclear" type="button" hidden>Clear</button>
+    <span class="kcount" id="kcount" role="status" aria-live="polite"></span>
+  </div>
+  <div class="kgraph" id="kgraph"></div>
+  <ul class="klist" id="klist"></ul>
+  <p class="kinfo" id="kinfo"></p>
+  <ul class="kleg" aria-label="Legend">
+    <li><svg viewBox="-9 -9 18 18" width="18" height="18" aria-hidden="true" class="gl2"><circle class="rc on" r="4.6"/></svg><b>Conceptual</b> the ideas</li>
+    <li><svg viewBox="-9 -9 18 18" width="18" height="18" aria-hidden="true" class="gl2"><circle class="rt on" r="7"/></svg><b>Theoretical</b> the math to solve problems</li>
+    <li><svg viewBox="-9 -9 18 18" width="18" height="18" aria-hidden="true" class="gl2"><circle class="rp" r="3.6"/></svg><b>Practical</b> building real things</li>
+  </ul>
+  <div class="kscr"><button class="x" id="kplay" type="button">Replay</button><label class="sr" for="kyr">Year</label><input id="kyr" type="range" min="2009" max="2026" step="1" value="2026"><output id="kyo" for="kyr"></output>
+    <div class="unit" id="kunit" role="radiogroup" aria-label="Show time as">
+      <button type="button" role="radio" data-u="year" aria-checked="true" title="Calendar year" aria-label="Calendar year"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg></button>
+      <button type="button" role="radio" data-u="grade" aria-checked="false" title="School grade" aria-label="School grade"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 6L8 3l6.5 3L8 9 1.5 6zM4 7.5v3c0 1 1.8 2 4 2s4-1 4-2v-3M14.5 6v4"/></svg></button>
+      <button type="button" role="radio" data-u="age" aria-checked="false" title="My age" aria-label="My age"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.5"/><path d="M3 13.5c0-3 2.2-4.5 5-4.5s5 1.5 5 4.5"/></svg></button>
+    </div>
+  </div>
+</div></section>
+
+<section class="room" id="sparkbook" data-w="940" aria-labelledby="t-spark"><div class="in">
+  <div class="rh"><span class="nm">Sparkbook</span><span class="ref">7 / 7</span></div>
+  <div class="ledger-head">
+    <h2 id="t-spark">Sparkbook</h2>
+    <a id="ledger-link" href="https://github.com/voidconsole/dimensionless/issues">All entries on GitHub →</a>
+  </div>
+  <p class="sub">A running ledger of explorations, thoughts and questions, kept as issues in a repository called dimensionless. The newest appear here.</p>
+  <ol class="entries" id="entries" aria-live="polite">
+    <li><a class="row" href="https://github.com/voidconsole/dimensionless/issues/172"><span class="when">25 Nov 2026</span><span class="main"><span class="line1"><b class="t">total containment and shape packing</b></span><span class="teaser">With the tunnelling fixed, I have attained total containment at last.</span></span></a></li>
+    <li><a class="row" href="https://github.com/voidconsole/dimensionless/issues/171"><span class="when">23 Nov 2026</span><span class="main"><span class="line1"><b class="t">finally eradicated tunnelling in fluid engine</b></span><span class="teaser">I had tried all my methods of trying to fix the tunnelling from last few months, and largely had solved it except for a rare case where the region is extremely </span></span></a></li>
+    <li><a class="row" href="https://github.com/voidconsole/dimensionless/issues/170"><span class="when">18 Nov 2026</span><span class="main"><span class="line1"><b class="t">exploring discrete convolutions</b></span><span class="teaser">I was pondering a bit into convolutions again, and while I had studied the continuous definition, this time I was exploring the discrete notion. It was amusing </span></span></a></li>
+    <li><a class="row" href="https://github.com/voidconsole/dimensionless/issues/169"><span class="when">12 Nov 2026</span><span class="main"><span class="line1"><b class="t">optimizing fluid engine via spatial map</b></span><span class="teaser">Finally, I am optimising the fluid engine because this was long due and I finally use the quadtree hash mapping. Essentially, I divide the whole page into cells</span></span></a></li>
+    <li><a class="row" href="https://github.com/voidconsole/dimensionless/issues/168"><span class="when">10 Nov 2026</span><span class="main"><span class="line1"><b class="t">capacitor rupture attempt accidentally burns esp8266</b></span><span class="teaser">so for diwali i thought id blow a few caps, and generally it was trivial but this time i thought id make it remota controlled via wifi.</span></span></a></li>
+    <li><a class="row" href="https://github.com/voidconsole/dimensionless/issues/167"><span class="when">07 Nov 2026</span><span class="main"><span class="line1"><b class="t">orbital projectile motion in dynamic gravity in a dream</b></span><span class="teaser">so i had this dream of a projectile being shot at high speed from the surface of a spherical planet, where its speed was close to but not quite the orbital velo</span></span></a></li>
+  </ol>
+  <p class="note" id="ledger-note" hidden></p>
+</div></section>
+
+</div>
+<svg class="trail" id="trail" aria-hidden="true"><path id="trail-path"></path><path id="trail-path2"></path></svg>
+</div>
+
+<div class="dim" id="dim" hidden>
+  <div class="dp" id="dp" role="dialog" aria-modal="true" aria-labelledby="dim-t" tabindex="-1"></div>
+</div>
+
+<script>
+/* ---- settings ---- */
+const CONFIG={repo:"voidconsole/dimensionless",count:6};
+
+/* ---- electric field ----
+   Each segment is an undirected line, so its orientation is blended in doubled-angle
+   (nematic) form. Ambient texture, the charge and any radiated pulses each contribute a
+   weighted doubled-angle vector. That keeps a static charge point-symmetric: the pattern on
+   one side of the pointer is the mirror image of the other, with no comet tail. */
+(()=>{
+const cv=document.getElementById('field'),hud=document.getElementById('hud');
+if(!cv||!cv.getContext)return;
+const ctx=cv.getContext('2d');
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rgb=(getComputedStyle(document.documentElement).getPropertyValue('--field-rgb')||'226 97 26').trim().split(/\s+/).join(',');
+const COL=[.09,.17,.27,.40].map(a=>'rgba('+rgb+','+a+')');
+const C=720,LIFE=1.7,PW=44,MAXP=18,R2=12100,SOFT=R2*.15,QC=1.25,WQ=2.4;
+const cam=window.fieldCam={x:0,y:0};
+let W=0,H=0,dpr=1,S=34,N=0,gx,gy;
+let mx=0,my=0,on=false,vx=0,vy=0,evx=0,evy=0,lastT=0,lastMove=0,lastEmit=0,lastHud=0,hudTxt='';
+let pulses=[],raf=0,rt=0,oAng=0,oLv=0,lastDraw=0,pend=false;
+
+function build(){
+  dpr=Math.min(window.devicePixelRatio||1,1.5);
+  W=innerWidth;H=innerHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  S=W<640?30:34;
+  const cols=Math.ceil(W/S)+2,rows=Math.ceil(H/S)+2;
+  N=cols*rows;gx=new Float32Array(N);gy=new Float32Array(N);
+  let i=0;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++,i++){gx[i]=(c-1)*S+((r&1)?S/2:0);gy[i]=(r-1)*S}
+}
+
+/* orientation (oAng) and brightness level (oLv) of the field at one point */
+function cell(x,y,t,ox,oy,b2,ux,uy){
+  const a=.3+.55*Math.sin((x+ox)/310+(y+oy)/470)+.4*Math.cos((y+oy)/260-(x+ox)/610);
+  let s2=Math.cos(2*a),c2=Math.sin(2*a),strength=0,boost=0;
+  if(on){
+    const dx=x-mx,dy=y-my,d2=dx*dx+dy*dy+1e-6;
+    let f=QC*R2/(d2+SOFT);
+    if(b2>0){const cr=(dx*uy-dy*ux)/Math.sqrt(d2);f*=(1-b2)/Math.pow(1-b2*cr*cr,1.5)}
+    strength=f;
+    s2+=WQ*f*(dx*dx-dy*dy)/d2;c2+=WQ*f*2*dx*dy/d2;
+  }
+  for(let k=0;k<pulses.length;k++){
+    const p=pulses[k],dx=x-p.x,dy=y-p.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+    const tau=t-p.t0,off=d-C*tau;
+    if(off>PW*2.6||off<-PW*2.6)continue;
+    const g=Math.exp(-(off*off)/(PW*PW))*p.a*(1-tau/LIFE)/(1+d/180);
+    const nx=dx/d,ny=dy/d,dot=p.ax*nx+p.ay*ny;
+    const tx=p.ax-dot*nx,ty=p.ay-dot*ny,tm=Math.sqrt(tx*tx+ty*ty);
+    if(tm>1e-6){const w=g*2.6/tm;s2+=w*(tx*tx-ty*ty);c2+=w*2*tx*ty;boost+=g*tm}
+  }
+  oAng=.5*Math.atan2(c2,s2);
+  oLv=strength*.6+boost*1.2;
+}
+
+function draw(now){
+  const t=now/1000;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  const sp=Math.hypot(vx,vy);
+  const beta=on?Math.min(sp/1400,.88):0,b2=beta*beta;
+  const ux=sp>1?vx/sp:0,uy=sp>1?vy/sp:0;
+  const ox=cam.x*.3,oy=cam.y*.3;
+  const P=[new Path2D(),new Path2D(),new Path2D(),new Path2D()];
+  const h=S*.22;
+  for(let i=0;i<N;i++){
+    const x=gx[i],y=gy[i];
+    cell(x,y,t,ox,oy,b2,ux,uy);
+    const lv=oLv,b=lv<.12?0:lv<.4?1:lv<.9?2:3;
+    const hh=h*(1+Math.min(lv,1)*.4),dx2=Math.cos(oAng)*hh,dy2=Math.sin(oAng)*hh;
+    P[b].moveTo(x-dx2,y-dy2);P[b].lineTo(x+dx2,y+dy2);
+  }
+  ctx.lineWidth=1.1;ctx.lineCap='round';
+  for(let b=0;b<4;b++){ctx.strokeStyle=COL[b];ctx.stroke(P[b])}
+}
+
+function maybeEmit(now){
+  if(rm)return;
+  const dx=vx-evx,dy=vy-evy,dv=Math.sqrt(dx*dx+dy*dy);
+  if(dv>320&&now-lastEmit>50){
+    lastEmit=now;evx=vx;evy=vy;
+    if(pulses.length>=MAXP)pulses.shift();
+    pulses.push({x:mx,y:my,t0:now/1000,ax:dx/dv,ay:dy/dv,a:Math.min(dv/800,2.4)});
+  }
+}
+function readout(now){
+  if(now-lastHud<90)return;
+  lastHud=now;
+  const sp=Math.hypot(vx,vy);
+  let s='q · idle';
+  if(on)s='q+ · v '+String(Math.round(sp)).padStart(4,' ')+' px/s · '+(pulses.length?'radiating':sp>8?'moving':'static');
+  if(window.fieldTag)s+='  ·  '+window.fieldTag;
+  if(s!==hudTxt){hudTxt=s;hud.textContent=s}
+}
+function frame(now){
+  raf=0;
+  if(on&&now-lastMove>70){vx*=.72;vy*=.72;if(Math.abs(vx)+Math.abs(vy)<3)vx=vy=0}
+  maybeEmit(now);
+  const t=now/1000;
+  if(pulses.length)pulses=pulses.filter(p=>t-p.t0<LIFE);
+  /* while only the scroll is moving the background, redraw it at ~30fps so it never competes with the rooms for the frame */
+  if(!on&&!pulses.length&&now-lastDraw<30){raf=requestAnimationFrame(frame);return}
+  lastDraw=now;pend=false;
+  draw(now);readout(now);
+  if(pulses.length||vx||vy)raf=requestAnimationFrame(frame);
+}
+function kick(){pend=true;if(!raf)raf=requestAnimationFrame(frame)}
+window.fieldKick=kick;
+
+addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const now=performance.now();
+  if(!on){on=true;mx=e.clientX;my=e.clientY;lastT=now;lastMove=now;vx=vy=evx=evy=0;kick();return}
+  const dt=Math.max(now-lastT,1)/1000;
+  vx=vx*.5+((e.clientX-mx)/dt)*.5;vy=vy*.5+((e.clientY-my)/dt)*.5;
+  mx=e.clientX;my=e.clientY;lastT=now;lastMove=now;
+  maybeEmit(now);kick();
+},{passive:true});
+function leave(){on=false;vx=vy=evx=evy=0;kick()}
+document.documentElement.addEventListener('mouseleave',leave);
+addEventListener('blur',leave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pulses=[];if(raf){cancelAnimationFrame(raf);raf=0}}else kick()});
+addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build();kick()},150)});
+requestAnimationFrame(t=>{build();draw(t);readout(t)});
+/*DBGF*/
+})();
+
+/* ---- the rabbit hole ----
+   Path model, motion and scale follow the supplied reference file. The route takes a new,
+   collision-checked random direction at every room; scaling by R carries each accepted
+   step inward without turning the seven-room sequence into a repeating circuit. */
+(()=>{
+const root=document.documentElement,vp=document.getElementById('vp'),world=document.getElementById('world'),trailPath=document.getElementById('trail-path'),trail2=document.getElementById('trail-path2'),navEl=document.getElementById('nav'),live=document.getElementById('live'),modebtn=document.getElementById('modebtn'),bodyCS=getComputedStyle(document.body);
+if(!vp)return;
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IDS=['origin','axioms','details','work','credentials','knowledge','sparkbook'];
+const NAMES=['Origin','Axioms','Details','Working on','Credentials','Knowledge','Sparkbook'];
+const els=IDS.map(id=>document.getElementById(id));
+const ins=els.map(el=>el.querySelector('.in'));
+const navigation=(window.__nav||(Math.random()<.5?'A':'B'));
+const N=7,R=navigation==='A'?.7:.42,J0=-70,TAU=Math.PI*2;
+const E=260,OU_A=.78,OU_S=E/2.4,W0=TAU/N;
+const mod=(a,b)=>((a%b)+b)%b,clamp=(x,a,b)=>x<a?a:x>b?b:x;
+const cam=window.fieldCam||{x:0,y:0};
+
+let seed=0;
+try{seed=crypto.getRandomValues(new Uint32Array(1))[0]}catch(e){seed=Math.floor(Math.random()*4294967296)}
+if(window.__seed!==undefined)seed=window.__seed>>>0;
+function mulberry(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function h32(a,b){let h=Math.imul(a^0x9e3779b9,0x85ebca6b)^Math.imul((b|0)+0x7f4a7c15,0xc2b2ae35);h^=h>>>13;h=Math.imul(h,0x27d4eb2f);h^=h>>>15;return h>>>0}
+const lapOf=j=>Math.floor(j/N);
+/* Each lap gets its own winding rate (+-50%), its own handedness and a fresh random phase at the lap boundary, so a given room lands somewhere unrelated to where it sat on the previous lap. */
+const lapOmega=k=>W0*(1+.5*(2*mulberry(h32(seed,k*2+1))()-1));
+const lapHand=k=>mulberry(h32(seed,k*2+501))()<.5?1:-1;
+const lapPhase=k=>mulberry(h32(seed,k*2+777))()*TAU;
+const GAP=2.2;
+let rng=mulberry(seed),hand=1;
+let th0=0,lapRng=null,curLap=NaN;
+let gauss=()=>Math.sqrt(-2*Math.log(1-rng()))*Math.cos(TAU*rng());
+
+let active=false,inited=false;
+let vw=0,vh=0,g=16,dims=[],U=[],NU=[],TH=[],EP=[],ROOMS=[];
+let backSeen=false,p=0,pT=0,raf=0,lastNow=0,anim=null,vel=0,dragging=false,cur=-1,hashT=0,liveT=0,lastP=0,fading=false,dimOpen=false;
+const D=j=>dims[mod(j,N)];
+
+function scanPts(W,H){
+  const px=g,py=24,ox=W+2*px-vw,oy=H+2*py-vh;
+  const x0=ox<=0?0:-W/2+vw/2-px,x1=ox<=0?0:W/2-vw/2+px;
+  const y0=oy<=0?0:-H/2+vh/2-py,y1=oy<=0?0:H/2-vh/2+py;
+  const q=[[x0,y0]];
+  if(ox>0&&oy>0)q.push([x1,y0]);
+  if(x1!==x0||y1!==y0)q.push([x1,y1]);
+  return q.map(a=>[Math.round(a[0]),Math.round(a[1])]);
+}
+function measure(){
+  vw=vp.clientWidth;vh=vp.clientHeight;
+  g=Math.max(16,parseFloat(bodyCS.paddingLeft)||16,parseFloat(bodyCS.paddingRight)||16);
+  const wide=vw>=900;
+  dims=els.map(el=>{
+    el.style.display='';el.style.visibility='hidden';el.style.transform='none';
+    const d=el.dataset,mw=+d.w;
+    const W=Math.round((d.wide!==undefined&&wide)?mw:Math.min(mw,vw-2*g));
+    el.style.width=W+'px';
+    return{W,H:0,Q:[]};
+  });
+  dims.forEach((d,i)=>{d.H=els[i].offsetHeight;d.Q=scanPts(d.W,d.H)});
+}
+
+/* step from room j to room j+1, in the units of room j (room j centred at the origin, scale 1) */
+function genStepA(j){
+  const A=D(j),B=D(j+1),w2=R*B.W,h2=R*B.H;
+  const hist=[{x:0,y:0,w:A.W,h:A.H,m:165}];
+  let ox=0,oy=0,s=1;
+  for(let i=1;i<=7;i++){
+    const idx=j-i;if(idx<J0)break;
+    const u=U[idx-J0];s/=R;ox-=u[0]*s;oy-=u[1]*s;
+    const d=D(idx);hist.push({x:ox,y:oy,w:d.W*s,h:d.H*s,m:90});
+  }
+  const prev=j>J0?TH[j-1-J0]:rng()*TAU;
+  let last=null;
+  for(const mult of[1,1.12,1.25,1.4,1.6,1.9,2.4,3.2,4.6,6.5]){
+    for(let a=0;a<14;a++){
+      const th=prev+hand*.72+gauss()*.9,c=Math.cos(th),s2=Math.sin(th);
+      const tx=((A.W+w2)/2+165)/Math.max(Math.abs(c),1e-3),ty=((A.H+h2)/2+165)/Math.max(Math.abs(s2),1e-3);
+      const d=Math.min(tx,ty)*mult*(1+rng()*.15);
+      const ux=c*d,uy=s2*d;last=[ux,uy,th];
+      let ok=true;
+      for(const r of hist){if(Math.abs(ux-r.x)<(w2+r.w)/2+r.m&&Math.abs(uy-r.y)<(h2+r.h)/2+r.m){ok=false;break}}
+      if(ok){U[j-J0]=[ux,uy];TH[j-J0]=th;return}
+    }
+  }
+  U[j-J0]=[last[0],last[1]];TH[j-J0]=last[2];
+}
+function genStepB(j){
+  const k=lapOf(j);
+  if(k!==curLap){curLap=k;lapRng=mulberry(h32(seed,k*2))}
+  if(j===J0){EP[0]=[0,0];TH[0]=th0}
+  else{
+    const gj=gauss()*.22;
+    TH[j-J0]=TH[j-1-J0]+lapHand(k)*lapOmega(k)*(1+gj)+(mod(j,N)===0?lapPhase(k):0);
+  }
+  const A=D(j),B=D(j+1),w2=R*B.W,h2=R*B.H;
+  /* nominal step: smallest length that clears the nominal history with room for the wander */
+  const hist=[{x:0,y:0,w:A.W,h:A.H,m:105+.6*E*(1+R)}];
+  let ox=0,oy=0,sc=1;
+  for(let i=1;i<=5;i++){
+    const idx=j-i;if(idx<J0)break;
+    const u=NU[idx-J0];sc/=R;ox-=u[0]*sc;oy-=u[1]*sc;
+    const d=D(idx);hist.push({x:ox,y:oy,w:d.W*sc,h:d.H*sc,m:45+.6*E*(R+sc)});
+  }
+  const reach=th=>{
+    const c=Math.cos(th),s=Math.sin(th);
+    let t=Math.min(((A.W+w2)/2+hist[0].m)/Math.max(Math.abs(c),1e-3),((A.H+h2)/2+hist[0].m)/Math.max(Math.abs(s),1e-3));
+    for(let it=0;it<400;it++){
+      let ok=true;
+      for(const r of hist){if(Math.abs(t*c-r.x)<(w2+r.w)/2+r.m&&Math.abs(t*s-r.y)<(h2+r.h)/2+r.m){ok=false;break}}
+      if(ok)break;t*=1.03;
+    }
+    return t;
+  };
+  /* keep the walk moderate: turn the heading when that clears the history with a much shorter step */
+  let th=TH[j-J0],t=reach(th),bestScore=t*.55;/* only deviate when it saves a lot */
+  for(let q=1;q<=12;q++)for(const dl of [q*.26,-q*.26]){
+    const tt=reach(TH[j-J0]+dl),sc2=tt*(1+.06*Math.abs(dl));
+    if(sc2<bestScore){bestScore=sc2;t=tt;th=TH[j-J0]+dl}
+  }
+  TH[j-J0]=th;
+  const c=Math.cos(th),s=Math.sin(th);
+  t*=1.05;
+  NU[j-J0]=[t*c,t*s];
+  /* wander: OU step, clamped to a disc of radius E, shrunk if it would touch an earlier room */
+  const e0=EP[j-J0],b=OU_S*Math.sqrt(1-OU_A*OU_A);
+  let ex=OU_A*e0[0]+b*gauss(),ey=OU_A*e0[1]+b*gauss();
+  const m0=Math.hypot(ex,ey);if(m0>E){ex*=E/m0;ey*=E/m0}
+  const act=[{x:0,y:0,w:A.W,h:A.H}];
+  {let ax=0,ay=0,q=1;for(let i=1;i<=5;i++){const idx=j-i;if(idx<J0)break;const u=U[idx-J0];q/=R;ax-=u[0]*q;ay-=u[1]*q;const d=D(idx);act.push({x:ax,y:ay,w:d.W*q,h:d.H*q})}}
+  /* try the full wander, then shrunk wander, then (rarely) a longer nominal step */
+  const clear=(ux,uy)=>{for(let i=0;i<act.length;i++){const r=act[i],gap=i?26:95;if(Math.abs(ux-r.x)<(w2+r.w)/2+gap&&Math.abs(uy-r.y)<(h2+r.h)/2+gap)return false}return true};
+  const n0=NU[j-J0];
+  for(let it=0,f=1,m=1;it<200;it++){
+    const ux=n0[0]*m+R*ex*f-e0[0],uy=n0[1]*m+R*ey*f-e0[1];
+    if(clear(ux,uy)||it===199){NU[j-J0]=[n0[0]*m,n0[1]*m];EP[j+1-J0]=[ex*f,ey*f];U[j-J0]=[ux,uy];return}
+    if(f>.02)f*=.5;else{f=0;m*=1.12}
+  }
+}
+function genStep(j){return navigation==='A'?genStepA(j):genStepB(j)}
+function buildRoom(i){
+  const start=ROOMS.length?ROOMS[ROOMS.length-1].start+ROOMS[ROOMS.length-1].total:0;
+  const Q=D(i).Q,u=U[i-J0],segs=[];
+  if(Q.length===1)segs.push({t:0,len:240,a:Q[0],b:Q[0]});
+  else{
+    segs.push({t:0,len:150,a:Q[0],b:Q[0]});
+    for(let k=0;k<Q.length-1;k++)segs.push({t:1,len:Math.hypot(Q[k+1][0]-Q[k][0],Q[k+1][1]-Q[k][1]),a:Q[k],b:Q[k+1]});
+    segs.push({t:0,len:90,a:Q[Q.length-1],b:Q[Q.length-1]});
+  }
+  const qe=Q[Q.length-1],qn=D(i+1).Q[0];
+  segs.push({t:2,len:navigation==='A'?clamp(Math.hypot(u[0],u[1])*.8+250,520,1000):clamp(Math.hypot(u[0],u[1])*.8+400,900,1700),u,v0:[u[0]-qe[0],u[1]-qe[1]],v1:[-qn[0],-qn[1]]});
+  let total=0;for(const s of segs)total+=s.len;
+  ROOMS.push({start,segs,total});
+}
+function ensure(j){
+  while(J0+ROOMS.length<=j){
+    const i=J0+ROOMS.length;
+    if(U.length<=i-J0)genStep(i);
+    buildRoom(i);
+  }
+}
+function roomAt(q){
+  let lo=0,hi=ROOMS.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(ROOMS[m].start<=q)lo=m;else hi=m-1}
+  return lo+J0;
+}
+function lowP(){return ROOMS[1].start}
+
+function camAt(q){
+  q=Math.max(q,lowP());
+  let n=roomAt(q);
+  if(n+8>J0+ROOMS.length-1){ensure(n+10);n=roomAt(q)}
+  const R0=ROOMS[n-J0];let l=q-R0.start;
+  for(let i=0;i<R0.segs.length;i++){
+    const s=R0.segs[i];
+    if(l<=s.len||i===R0.segs.length-1){
+      const t=s.len?clamp(l/s.len,0,1):0;
+      if(s.t<2)return{n,cx:s.a[0]+(s.b[0]-s.a[0])*t,cy:s.a[1]+(s.b[1]-s.a[1])*t,z:1,depth:n};
+      const z=Math.pow(R,-t),vx=s.v0[0]+(s.v1[0]-s.v0[0])*t,vy=s.v0[1]+(s.v1[1]-s.v0[1])*t;
+      return{n,cx:s.u[0]-vx/z,cy:s.u[1]-vy/z,z,depth:n+t};
+    }
+    l-=s.len;
+  }
+}
+
+/* drawing */
+const st=els.map(()=>({tr:'',op:-1,cop:-1,vis:null,pe:''}));
+function render(){
+  const c=camAt(p),n=c.n;
+  ensure(n+8);
+  const px=[],py=[];
+  px[1]=0;py[1]=0;
+  {let x=0,y=0,s=1;for(let k=0;k<4;k++){const u=U[n+k-J0];x+=s*u[0];y+=s*u[1];s*=R;px[k+2]=x;py[k+2]=y}}
+  if(n-1>=J0){const u=U[n-1-J0];px[0]=-u[0]/R;py[0]=-u[1]/R}
+  if(!backSeen&&ROOMS[-J0]&&p<ROOMS[-J0].start-1)backSeen=true;
+  const used=new Set();
+  const trailPts=[];
+  for(let m=0;m<6;m++){
+    const k=n+m-1;if(m===0&&n-1<J0)continue;
+    const idx=mod(k,N),el=els[idx],d=dims[idx],s=st[idx];
+    used.add(idx);
+    const sg=c.z*Math.pow(R,m-1);
+    const sx=vw/2+(px[m]-c.cx)*c.z,sy=vh/2+(py[m]-c.cy)*c.z;
+    if(k>=0||backSeen)trailPts.push([sx,sy]);
+    const hw=d.W*sg/2,hh=d.H*sg/2;
+    const vis=sx+hw>-30&&sx-hw<vw+30&&sy+hh>-30&&sy-hh<vh+30&&sg>.2&&sg<2.5;
+    if(!vis){if(s.vis!==false){el.style.visibility='hidden';s.vis=false}continue}
+    const flat=Math.abs(sg-1)<.0008,S=flat?1:sg;
+    const tx=flat?Math.round(sx-hw):sx-hw,ty=flat?Math.round(sy-hh):sy-hh;
+    const tr='translate('+tx.toFixed(2)+'px,'+ty.toFixed(2)+'px) scale('+S.toFixed(4)+')';
+    if(tr!==s.tr){el.style.transform=tr;s.tr=tr}
+    const op=+(clamp((sg-.2)/.26,0,1)*clamp((2.4-sg)/.9,0,1)).toFixed(3);
+    if(op!==s.op){el.style.opacity=op;s.op=op}
+    const co=+clamp((sg-.45)/.3,0,1).toFixed(3);
+    if(co!==s.cop){ins[idx].style.opacity=co;ins[idx].style.visibility=co<.03?'hidden':'';s.cop=co}
+    const pe=sg>.9&&sg<1.14?'auto':'none';
+    if(pe!==s.pe){el.style.pointerEvents=pe;s.pe=pe}
+    if(s.vis!==true){el.style.visibility='visible';s.vis=true}
+  }
+  for(let i=0;i<N;i++)if(!used.has(i)&&st[i].vis!==false){els[i].style.visibility='hidden';st[i].vis=false}
+  if(trailPath){const dd=trailPts.length>1?'M'+trailPts.map(a=>a[0].toFixed(1)+','+a[1].toFixed(1)).join(' L'):'';trailPath.setAttribute('d',dd);if(trail2)trail2.setAttribute('d',dd)}
+  const dp=p-lastP;lastP=p;
+  cam.x+=dp*.35*Math.cos(c.depth*.9);cam.y+=dp*.35*Math.sin(c.depth*.9);
+  window.fieldTag='room '+(mod(Math.round(c.depth),N)+1)+' / 7';
+  if(window.fieldKick&&dp)window.fieldKick();
+  const idx=mod(Math.round(c.depth),N);
+  if(idx!==cur){cur=idx;mark()}
+  clearTimeout(hashT);hashT=setTimeout(()=>{if(dimOpen||!active)return;const h='#'+IDS[cur];if(location.hash!==h){try{history.replaceState(null,'',h)}catch(e){}}},450);
+}
+function mark(){
+  navEl.querySelectorAll('a').forEach(a=>{const on=a.dataset.room===IDS[cur];a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+  const a=navEl.querySelector('a.on');if(a){try{navEl.scrollTo({left:a.offsetLeft-20,behavior:'auto'})}catch(e){}}
+  clearTimeout(liveT);liveT=setTimeout(()=>{if(active&&live)live.textContent='Room '+(cur+1)+' of 7: '+NAMES[cur]},600);
+}
+
+/* motion: free scrolling, smoothed, never snapped */
+function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function tick(now){
+  raf=0;if(!active)return;
+  const dt=Math.min(now-lastNow||16,50);lastNow=now;
+  let busy=false;
+  if(anim){
+    const f=clamp((now-anim.t0)/anim.dur,0,1);
+    p=anim.p0+(anim.p1-anim.p0)*ease(f);
+    if(f>=1){p=pT=anim.p1;anim=null}else busy=true;
+  }else{
+    if(!dragging&&Math.abs(vel)>.02){pT=Math.max(pT+vel*dt,lowP());vel*=Math.exp(-dt/320)}else if(!dragging)vel=0;
+    if(rm||dragging)p=pT;
+    else{p+=(pT-p)*(1-Math.exp(-dt/110));if(Math.abs(pT-p)<.2)p=pT}
+    if(p!==pT||Math.abs(vel)>.02)busy=true;
+  }
+  render();
+  if(busy)raf=requestAnimationFrame(tick);
+}
+function kick(){if(active&&!raf){lastNow=performance.now();raf=requestAnimationFrame(tick)}}
+function nudge(d){if(fading)return;anim=null;pT=Math.max(pT+d,lowP());kick()}
+
+/* direct navigation: every room is reachable from anywhere, whatever the path looks like */
+function flyTo(id){
+  const idx=IDS.indexOf(id);if(idx<0||!active||fading)return;
+  const c=camAt(p),here=c.n+(c.depth-c.n>=.5?1:0);let best=null,bd=1e18;
+  ensure(c.n+16);
+  for(let j=Math.max(c.n-3,J0+1);j<=c.n+10;j++){
+    if(mod(j,N)!==idx)continue;
+    const dd=Math.abs(ROOMS[j-J0].start-p)-(ROOMS[j-J0].start>=p?.5:0);
+    if(dd<bd){bd=dd;best=j}
+  }
+  if(best===null)return;
+  const p1=ROOMS[best-J0].start;
+  if(Math.abs(p1-p)<2)return;
+  pT=p1;vel=0;
+  if(rm){anim=null;p=p1;kick();return}
+  if(Math.abs(best-here)>=4){
+    fading=true;anim=null;world.style.transition='opacity .16s ease';world.style.opacity='0';
+    setTimeout(()=>{p=pT=p1;render();world.style.opacity='1';setTimeout(()=>{world.style.transition='';fading=false},180)},170);
+    return;
+  }
+  const dist=Math.abs(p1-p);
+  anim={t0:performance.now(),dur:clamp(600+dist*.22,800,2600),p0:p,p1};kick();
+}
+
+/* input */
+vp.addEventListener('wheel',e=>{
+  if(!active||e.ctrlKey)return;
+  e.preventDefault();
+  let dx=e.deltaX,dy=e.deltaY;
+  if(e.deltaMode===1){dx*=16;dy*=16}else if(e.deltaMode===2){dx*=vh;dy*=vh}
+  if(!dy)return;
+  vel=0;nudge(clamp(dy,-260,260));
+},{passive:false});
+
+let drag=null,suppress=false;
+vp.addEventListener('pointerdown',e=>{
+  if(!active||dimOpen)return;
+  /* Mouse input remains ordinary text selection and clicking. Touch gets the map gesture. */
+  if(e.pointerType!=='touch')return;
+  if(e.target.closest('a,button,input,textarea,select'))return;
+  drag={id:e.pointerId,lx:e.clientX,ly:e.clientY,lt:performance.now(),moved:false,sx:e.clientX,sy:e.clientY,v:0};
+});
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.moved){
+    if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
+    drag.moved=true;dragging=true;anim=null;vel=0;
+    try{vp.setPointerCapture(e.pointerId)}catch(err){}
+  }
+  const dx=e.clientX-drag.lx,dy=e.clientY-drag.ly,now=performance.now(),dt=Math.max(now-drag.lt,1);
+  const d=Math.max(0,Math.abs(dy)>=Math.abs(dx)*.7?-dy:0);
+  drag.v=drag.v*.6+(d/dt)*.4;drag.lx=e.clientX;drag.ly=e.clientY;drag.lt=now;
+  pT=Math.max(pT+d,lowP());p=pT;kick();
+});
+function endDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;dragging=false;
+  if(d.moved){
+    suppress=true;setTimeout(()=>{suppress=false},0);
+    if(performance.now()-d.lt<90&&!rm)vel=clamp(d.v,-3,3);
+    kick();
+  }
+}
+addEventListener('pointerup',endDrag);
+addEventListener('pointercancel',endDrag);
+vp.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopPropagation();suppress=false}},true);
+
+document.addEventListener('click',e=>{
+  if(!active)return;
+  const a=e.target.closest('[data-room]');
+  if(a&&IDS.includes(a.dataset.room)){e.preventDefault();flyTo(a.dataset.room)}
+});
+addEventListener('keydown',e=>{
+  if(!active||dimOpen||e.metaKey||e.ctrlKey||e.altKey)return;
+  const t=e.target;
+  if(t&&t.closest&&t.closest('input,textarea,select'))return;
+  const k=e.key;
+  if(k==='ArrowDown'||k==='ArrowRight'){e.preventDefault();nudge(170)}
+  else if(k==='ArrowUp'||k==='ArrowLeft'){e.preventDefault();nudge(-170)}
+  else if(k==='PageDown'||(k===' '&&(!t||t===document.body||t===root))){e.preventDefault();nudge(e.shiftKey?-640:640)}
+  else if(k==='PageUp'){e.preventDefault();nudge(-640)}
+  else if(k==='Home'){e.preventDefault();flyTo('origin')}
+  else if(k==='End'){e.preventDefault();flyTo('sparkbook')}
+  else if(/^[1-7]$/.test(k)&&(!t||!t.closest||!t.closest('button,a'))){e.preventDefault();flyTo(IDS[+k-1])}
+});
+vp.addEventListener('focusin',e=>{
+  if(!active)return;
+  vp.scrollLeft=0;vp.scrollTop=0;
+  const r=e.target.closest&&e.target.closest('.room');
+  if(r&&IDS[cur]!==r.id)flyTo(r.id);
+});
+addEventListener('hashchange',()=>{if(!active)return;const id=location.hash.slice(1);if(IDS.includes(id)&&id!==IDS[cur])flyTo(id)});
+
+/* rebuild after a resize or a content change, keeping the current room */
+/* keep=room index to start at; fixed=true re-measures the rooms but keeps the path already drawn, so late content changes (like the journal loading) never bend the route under the reader */
+function rebuild(keep,fixed){
+  const c=ROOMS.length?camAt(p):null;
+  let j=keep!==undefined?keep:0,off=0;
+  if(c&&keep===undefined){off=p-ROOMS[c.n-J0].start;j=c.n}
+  measure();
+  if(!fixed||!U.length){rng=mulberry(seed);hand=mulberry(seed^0x9e3779b9)()<.5?1:-1;U=[];TH=[];NU=[];EP=[];curLap=NaN}
+  ROOMS=[];
+  ensure(j+10);
+  const R0=ROOMS[j-J0];
+  p=pT=lastP=R0.start+Math.min(off,R0.total-1);anim=null;vel=0;
+  st.forEach(s=>{s.tr='';s.op=-1;s.cop=-1;s.vis=null;s.pe=''});
+}
+/* Late content changes (the journal arriving) must never interrupt a scroll or flight: wait until motion has settled, and do nothing at all if no room actually changed size. */
+window.mapRelayout=fresh=>{
+  if(!active)return;
+  if(!fresh){
+    if(dragging||anim||fading||p!==pT||Math.abs(vel)>.02){clearTimeout(window.__rlT);window.__rlT=setTimeout(()=>window.mapRelayout(false),400);return}
+    const before=dims.map(d=>d.W+'x'+d.H).join();
+    measure();
+    if(dims.map(d=>d.W+'x'+d.H).join()===before){st.forEach(x=>{x.tr='';x.op=-1;x.cop=-1;x.vis=null;x.pe=''});render();return}
+  }
+  rebuild(undefined,!fresh);render();
+};
+let rt=0;
+addEventListener('resize',()=>{if(!active)return;clearTimeout(rt);rt=setTimeout(()=>{rebuild();render()},160)});
+
+function enable(){
+  if(active)return;
+  root.classList.add('map');active=true;inited=true;
+  try{
+    const i0=IDS.indexOf(location.hash.slice(1));
+    rebuild(i0>0?i0:0);cur=-1;render();
+  }catch(err){disable();console.error(err)}
+  syncBtn();
+}
+function disable(){
+  active=false;root.classList.remove('map');
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  world.style.transition='';world.style.opacity='';fading=false;
+  els.forEach(el=>el.removeAttribute('style'));ins.forEach(i=>i.removeAttribute('style'));
+  if(trailPath){trailPath.setAttribute('d','');if(trail2)trail2.setAttribute('d','')}
+  window.fieldTag='';
+  syncBtn();
+}
+function syncBtn(){if(modebtn)modebtn.setAttribute('aria-pressed',active?'false':'true')}
+if(modebtn)modebtn.addEventListener('click',()=>{
+  const toPlain=active;
+  try{localStorage.setItem('mode',toPlain?'plain':'map')}catch(e){}
+  const keep=cur>=0?cur:0;
+  if(toPlain){disable();const el=els[keep];if(el&&el.scrollIntoView)el.scrollIntoView({block:'start'})}
+  else enable();
+});
+window.dimOnOpen=()=>{vp.inert=true;document.querySelector('.bar').inert=true};
+window.dimOnClose=()=>{vp.inert=false;document.querySelector('.bar').inert=false};
+window.dimState=v=>{dimOpen=v};
+window.dimRoom=()=>IDS[cur>=0?cur:3];
+window.dimGoRoom=id=>{if(active)flyTo(id)};
+window.dimActive=()=>active;
+/*DBG*/
+if(root.classList.contains('map'))enable();else syncBtn();
+})();
+
+/* ---- project dimensions ---- */
+(()=>{
+const P={
+tars:{n:'Tars',s:'in progress',y:'2025 –',g:1,q:'What changes if probability and time are part of the language itself?',
+ d:'A stochastic, temporal programming language with an interpreter, a compiler, a CLI and a VS Code extension.',
+ w:'A general-purpose language and runtime where uncertainty, distributions, tensors, lattices and time are primitives of the language, not libraries added on top. It replaces random-number libraries with non-deterministic state that lives inside the language semantics.',
+ uh:[['Fluxions and collapse','A fluxion is an unresolved probabilistic state, written like 30 ~ 5. It stays unresolved until a collapse operation, written <x>, resolves it at evaluation time.'],['Lattices','Matrices, tensors and datasets are one primitive, so they need no external scaling layer.'],['Operators','The grammar defines ~= as a comparison, and >>>, ??, -> and | as operators, with ${} interpolation inside strings. Maybe is a third boolean literal beside true and false.'],['Execution','Programs are meant to run interpreted or compiled, which forces the semantics to be defined apart from any single implementation.'],['Tooling','The website, a VS Code extension, a Node-based CLI and companion apps live in a second repository called tarsx.']],
+ ly:['Tars source','Interpreter and compiler','Runtime: fluxions, lattices, time'],
+ st:['JavaScript','Compiler design','ASTs','Language engineering','Scientific computing'],
+ lt:['Probabilistic and temporal execution','Lattices and non-deterministic control flow','Lexers, parsers, interpreters, compilers, CLI and editor tooling'],
+ ln:[['Tars on GitHub','https://github.com/voidconsole/tars'],['tarsx on GitHub','https://github.com/voidconsole/tarsx']]},
+accelerus:{n:'Accelerus',s:'in progress',y:'2026 –',g:1,q:'Can a rocket stabilize itself on the way up and land under a parasail?',
+ d:'An ascent and descent flight computer with active fin stabilization, multi-PID loops, telemetry and GPS-guided recovery.',
+ w:'An autonomous ascent and descent flight computer for a rocket. Active aerodynamic fins stabilize the climb, sensors feed telemetry, and a parasail with GPS-guided descent brings the vehicle down near a chosen coordinate. The design is built around embedded reliability: safety interlocks and real-time sensor feedback.',
+ uh:[['Control','A multi-stage control loop uses real-time sensor fusion to guide the vehicle through changing aerodynamic regimes, with several PID loops running together.'],['Flight pipeline','Active fin stabilization on ascent, autonomous flight-state transitions, apogee detection, parasail deployment, then GPS-guided descent.'],['Safety','Interlocks are part of the design from the first draft, because a rocket cannot be paused to debug.'],['Math','The controllers come from derivations, including integral equations worked out on paper first.']],
+ ly:['Flight phases: ascent, apogee, descent, recovery','Multi-stage PID control loops','Safety interlocks','Sensor fusion, GPS and telemetry','Embedded hardware'],
+ st:['Embedded C','PID control','GPS','Flight control','Telemetry'],
+ lt:['Multi-loop PID control','Active fin stabilization','Telemetry and GPS-guided recovery','Safety interlocks and sensor feedback'],
+ ln:[['Accelerus on GitHub','https://github.com/voidconsole/control-system']]},
+sonarium:{n:'Sonarium',s:'in progress',y:'2025 –',g:1,q:'Can where you stand change how a place feels, using sound alone?',
+ d:'A procedural audio engine that maps position to layered music built to evoke specific emotions.',
+ w:'An experimental procedural audio engine. Emotional profiles become a navigable coordinate space: moving through it blends and morphs layers of synthesized sound, so a listener travels through a continuous spectrum of feeling instead of choosing a track.',
+ uh:[['Mapping','Mouse movement and spatial coordinates blend and morph layered audio.'],['Synthesis','Sound is generated procedurally, not played back from fixed tracks.'],['Regions','Shapes are SVG, and hit detection stays exact through an inverse background layer.'],['Goal','An interface where users move through fluid emotional landscapes instead of static media.']],
+ ly:['Listener position','Position-to-music mapping','Layered procedural synthesis','Audio output'],
+ st:['JavaScript','Procedural audio','Interactive synthesis','Sound design'],
+ lt:['Procedural audio synthesis','Mapping position to emotional spectra','Exact hit detection on SVG shapes'],
+ ln:[['Sonarium on GitHub','https://github.com/voidconsole/sonarium'],['Try it','https://voidconsole.github.io/sonarium']]},
+devoid:{n:'Devoid',s:'built',y:'Dec 2025 – 2026',g:1,q:'Can two people talk privately without trusting anyone else’s server?',
+ d:'Zero-knowledge messaging on a Raspberry Pi, using NGINX, X25519 key exchange and AES-256-GCM.',
+ w:'Self-hosted, zero-knowledge communication infrastructure that runs on a Raspberry Pi, with no third-party messaging service, central platform or cloud dependency. The server is a blind router: it never holds the secrets, so it mathematically cannot decrypt what passes through.',
+ uh:[['Transport','TLS through NGINX, then ephemeral X25519 session keys, then AES-256-GCM encryption between each pair of users.'],['Certificates','Self-signed OpenSSL certificates, so no outside certificate authority sits in the middle.'],['Server','Node.js and WebSockets behind NGINX, with SQLite in WAL mode. Media is re-decrypted dynamically on the client.'],['Authentication','A custom hash function that works on image metadata, with a key derived from digits of π and e.'],['Client','A hyperminimalist Flutter app.']],
+ ly:['Flutter client','AES-256-GCM pairwise end-to-end encryption','Ephemeral X25519 key exchange','TLS via NGINX with self-signed OpenSSL certificates','Node.js and WebSockets','SQLite (WAL)','Raspberry Pi'],
+ st:['Flutter','Node.js','NGINX','SQLite','Raspberry Pi','OpenSSL','X25519','WebSockets'],
+ lt:['Blind-router server design','Ephemeral key exchange and layered tunnels','Cryptographic separation of duties','Self-hosting the whole trust chain'],
+ ln:[['Devoid on GitHub','https://github.com/voidconsole/devoid'],['Try v3.14','https://github.com/voidconsole/devoid/releases/tag/v3.14']]},
+fluid:{n:'Fluid Engine',s:'built',y:'Oct 2025 – 2026',g:1,q:'Does a fluid appear if all you simulate is collisions?',
+ d:'A research engine testing whether large-scale flow can emerge from local elastic collisions, without Navier–Stokes.',
+ w:'A research simulation asking whether macro-scale fluid behavior can emerge from only local collision laws. There are no pressure solvers, viscosity constants or differential equations. The only thing computed is how two circles bounce off each other, and the color map makes the rest legible.',
+ uh:[['The bet','Pressure, temperature and vorticity are never programmed. If they show up, they show up as consequences of the collision law.'],['What emerges','Velocity fields, pressure fronts, vortices, thermal diffusion, momentum waves, shear instability, Bernoulli-like effects and turbulence.'],['Control','Every experiment changes only the initial particle layout. The collision engine underneath stays identical.'],['Hard parts','Fast particles tunnelling through walls, exact wall collisions through line intersection, and a spatial map to keep it quick.']],
+ ly:['Observed fluid behavior','Color map of velocity and energy','Many-particle dynamics','Collision engine','Local elastic collisions'],
+ st:['JavaScript','p5.js','Particle simulation','Emergent systems'],
+ lt:['Emergence versus Navier–Stokes','Tunnelling and collision detection','Spatial maps for speed','Surface tension from collisions alone'],
+ ln:[['Fluid Engine on GitHub','https://github.com/voidconsole/fluid-sim'],['Try it','https://voidconsole.github.io/fluid-sim']]},
+collision:{n:'Collision',s:'built',y:'2025',g:1,q:'What does a physics engine look like when you derive every rule yourself?',
+ d:'A 2D particle engine built on momentum transfer and elastic collisions. Fluid Engine runs on it.',
+ w:'A 2D particle physics engine in plain JavaScript, with no canvas and no libraries. Every particle is a styled div. The math is classical Newtonian mechanics, written from scratch, down to the vector class.',
+ uh:[['Detection','Collisions are found with Euclidean distance.'],['Resolution','Velocities are resolved by projecting onto the normal between two particles, which conserves momentum and kinetic energy.'],['Rendering','Divs are created every frame, so a cleanup function clears old ones to stop the page from lagging or crashing.'],['Quantum Mode','Changing one line to load a different script makes particles sync, orbit and attract each other. None of that was programmed.']],
+ ly:['Fluid Engine','Render loop on DOM divs','Pairwise collision detection and resolution','Custom 2D vector class'],
+ st:['JavaScript','Vector math','Newtonian mechanics','DOM rendering'],
+ lt:['Momentum transfer','Elastic collision math','How small code differences produce different worlds'],
+ ln:[['Collision on GitHub','https://github.com/voidconsole/collision'],['Try it','https://voidconsole.github.io/collision']]},
+varzone:{n:'Varzone',s:'built',y:'Jan 2025',g:1,q:'Can arguing in public work as a game with rules?',
+ d:'A real-time debate platform with factions, live voting, assigned roles and optional AI judging.',
+ w:'A real-time debate arena that turns arguing into a match with a start and an end. Each match, called a Var, has factions, and every participant argues for one side only. It ends at a set number of arguments, then the judging phase opens.',
+ uh:[['State','State machines drive the transitions between phases.'],['Roles','Creators set the topic, factions, message threshold and whether AI judging is on. Orators argue, spectators watch, judges decide.'],['Verdict','Human judges vote. An optional AI judge reads the debate on its own and adds an independent verdict.'],['Backend','Firebase handles authentication and the realtime database.']],
+ ly:['Roles and match rules','Live voting and AI verdict','Synchronized discussion','React and Firebase'],
+ st:['React','Firebase','State machines','Real-time systems'],
+ lt:['State machines for multi-party flows','Real-time sync and live voting','Role-based participation'],
+ ln:[['Varzone on GitHub','https://github.com/voidconsole/varzone'],['Play','https://voidconsole.github.io/varzone']]},
+maglev:{n:'Maglev Globe',s:'built',y:'Sep 2023 – 2026',g:1,q:'How do you point a spinning globe at a country when nothing tells you where it is?',
+ d:'A levitating globe, run over Bluetooth, that turns to a chosen country and matches its flag colors.',
+ w:'A magnetically levitating globe made for a G20 exhibition. An app picks a country over Bluetooth, geolocation math turns it into a rotation, a hidden servo turns the globe, and the RGB lighting matches the flag. With no country selected it cycles through the Indian tricolor.',
+ uh:[['Levitation','Two opposing magnetic fields hold the globe in the air.'],['Position without an encoder','A continuous-rotation servo has no feedback, so the angle is rebuilt from timing: calibrated spin time per degree says where the globe is.'],['Pointing','Geolocation math converts a chosen country into a target rotation.'],['Control','The first build used an Arduino Uno, an HC-05 module and an MIT App Inventor app. The repository describes a Flutter Android client.']],
+ ly:['Android app','Bluetooth link','Servo with timing-based position estimate','RGB lighting','Magnetic levitation'],
+ st:['Arduino','C++','Bluetooth','Flutter','MIT App Inventor','Servo control'],
+ lt:['Timing-based RPM reconstruction','Servo calibration','Geolocation math and RGB sync','Bluetooth communication'],
+ ln:[['Maglev Globe on GitHub','https://github.com/voidconsole/maglev-globe']]},
+canvas:{n:'Custom Canvas',s:'built',y:'Jan 2025',g:1,q:'How far can generated divs and CSS go as a renderer?',
+ d:'A rendering engine that draws with DOM elements instead of the canvas API.',
+ w:'A deliberately unconventional rendering engine that recreates Processing.js-style graphics using dynamically generated HTML elements and CSS transitions. Every primitive is a positioned DOM element, updated in real time from JavaScript.',
+ uh:[['The constraint','The native canvas API is off the table, so layout and compositing come from the browser itself.'],['What it tests','Where DOM-driven animation runs out of headroom, and what a graphics engine really needs underneath the usual tools.']],
+ ly:['Scene description','Generated divs and CSS transitions','Browser layout and compositing'],
+ st:['HTML','CSS','JavaScript','Processing.js'],lt:['DOM, CSS and browser rendering limits'],
+ ln:[['Custom Canvas on GitHub','https://github.com/voidconsole/custom-canvas'],['Try it','https://voidconsole.github.io/custom-canvas']]},
+nano:{n:'NanoWatch',s:'built',y:'2025',g:1,q:'How much smartwatch fits on a tiny board?',
+ d:'A watch platform with Bluetooth, low-power logic, a button interface and a built-in calculator.',
+ w:'An open-source embedded smartwatch platform about compact hardware and managing state under tight constraints. Custom firmware handles a physical button interface, low-power logic and a TM1637 display, and exposes Bluetooth Low Energy for talking to other devices.',
+ uh:[['Firmware','Button input, low-power state logic and the display module.'],['Features','A local calculator and customizable display modes.'],['Radio','BLE for real-time interaction and data passing.']],
+ ly:['Watch interface and calculator','BLE services','Low-power logic','Board and display'],
+ st:['Arduino Nano BLE','Bluetooth LE','Embedded C++','TM1637'],lt:['Low-power logic','Bluetooth Low Energy','Sensor integration'],
+ ln:[['NanoWatch on GitHub','https://github.com/voidconsole/nanowatch']]},
+sudoku:{n:'Sudoku Algorithm',s:'built',y:'2024',g:1,q:'Can a solver reason like a person instead of guessing and backtracking?',
+ d:'Solves boards by constraint propagation and shows the possibilities it is tracking.',
+ w:'A deductive Sudoku solver based on constraint propagation, not recursive backtracking. For every unsolved cell it keeps all possible values across its row, column and 3×3 block, and refines them until a single solution is left.',
+ uh:[['Possibility space','The board is a set of candidates per cell, called APV, all possible values.'],['Deduction','Each pass removes candidates that the rules rule out, so answers come from elimination and not from guessing.'],['Visualization','APV is drawn live so each step of the reasoning can be seen.']],
+ ly:['Board','Heuristic rules','APV: possibility-space reduction'],
+ st:['JavaScript','Constraint solving','DSA','Visualization'],lt:['Constraint propagation','Heuristic design'],
+ ln:[['Sudoku Algorithm on GitHub','https://github.com/voidconsole/sudoku-algorithm'],['Try it','https://voidconsole.github.io/sudoku-algorithm']]},
+nysm:{n:'Now You See Me',s:'exhibited',y:'2026',g:1,q:'How do you show an audience what measurement does to something probabilistic?',
+ d:'A Science Gallery installation with rotating mirrors that stop at random when someone observes them.',
+ w:'A Science Gallery installation about the observer effect. Motor-driven mirrors rotate continuously until a visitor interacts with the piece. A randomized stop then halts them and leaves one random mirror facing the visitor, a physical analogy for a system collapsing from uncertainty into a resolved state.',
+ uh:[['Mechanism','Motor-driven mirrors spin until someone acts on the system.'],['Randomness','The stopping moment, and the mirror that is left, are chosen at random.'],['Idea','A visitor meets an outcome that cannot be predicted, only sampled by looking.']],
+ ly:['Observer','Randomized stopping','Rotating mirrors and motors'],
+ st:['Physical computing','Motors','Mirrors','Randomized control'],lt:['Probabilistic observation and measurement','Building for a public gallery'],
+ ln:[['Files and code','https://github.com/voidconsole/nowyouseeme']]},
+thermo:{n:'Thermosynth',s:'built',y:'2026',g:2,q:'What does it take to turn a dumb hotplate into a precise temperature bed?',
+ d:'A bimetal hotplate upgraded into a Wi-Fi-controlled temperature bed with a custom non-linear PID.',
+ w:'A naive analog hotplate turned into a Wi-Fi-controlled temperature bed run by a custom PID controller. It was my first controller, and the heater is not linear, so the controller had to cope with that.',
+ uh:[['Starting point','A bimetal switch, an analog mechanism that cuts power when the plate is hot enough.'],['Controller','A non-linear, dynamic PID that skews its output to compensate for how the thermal system responds.'],['Measurement','Thermal analysis of the plate, and a thermocouple for feedback.'],['Hardware','A purpose-made casing.']],
+ ly:['Wi-Fi interface','Non-linear dynamic PID','Heater and thermocouple','Bimetal hotplate'],
+ st:['PID control','Thermocouple','Wi-Fi','Embedded firmware'],lt:['Handling a non-linear thermal system','Thermal analysis'],
+ ln:[['Thermosynth on GitHub','https://github.com/voidconsole/thermosynth']]},
+smartlight:{n:'Smartlight',s:'built',y:'Feb – Apr 2024',g:2,q:'Can a room’s light follow whatever is on the screen?',
+ d:'A two-mode RGB backlight: manual color, or ambient light that follows the screen.',
+ w:'A dual-state Arduino-controlled RGB backlight. In one mode a potentiometer sets the color. In the other, a Python program samples the screen and the light follows its average color.',
+ uh:[['Screen sampling','Python captures the screen at 16 frames per second with PyAutoGUI, then uses PIL and NumPy to average the color.'],['Link','The color travels over serial to an Arduino Uno programmed in C++.'],['Power','Analog pins drive NPN transistors that switch the 12 V strip.'],['Mode switch','A two-pole, two-throw switch hands control between the potentiometers and the Arduino.']],
+ ly:['Python screen capture','Serial link','Arduino Uno','NPN transistors','12 V RGB strip'],
+ st:['Python','C++','Arduino Uno','NumPy','PIL','Transistors'],lt:['Driving loads with transistors','Serial communication','Screen color analysis'],
+ ln:[['Smartlight on GitHub','https://github.com/voidconsole/smartlight']]},
+washware:{n:'Washware',s:'built',y:'2026',g:2,q:'How do you make a washing machine controller safe by construction?',
+ d:'Firmware for a custom washing machine motherboard, built on a finite state machine.',
+ w:'Custom firmware for a fully programmable washing machine motherboard. It talks directly to the appliance hardware: the motor, the water valves, rinse cycles and wash timing.',
+ uh:[['State machine','Every cycle is a state. A transition happens only when the machine is in a safe condition for it.'],['Safety','Hardware feedback and interlocks are written into the transitions, to protect the motor and the valves.']],
+ ly:['Wash cycles','Finite state machine','Hardware drivers','Motherboard'],
+ st:['Embedded C++','FSM','Hardware control'],lt:['Finite state machine design','Interlocks as part of the logic'],
+ ln:[['Washware on GitHub','https://github.com/voidconsole/washware']]},
+wormhole:{n:'Wormhole',s:'built',y:'Apr 2026',g:2,q:'How fast can a room full of people get a private, throwaway channel?',
+ d:'An encrypted, ephemeral web communication platform, deployed in 12 hours for a hackathon.',
+ w:'An encrypted, ephemeral web app for disposable chat rooms. I built and deployed it in about 12 hours before Cosmic Circuits, and it ran announcements, attendance and resource distribution for the whole event.',
+ uh:[['Rooms','Anonymous room instances with temporary messages and no permanent storage.'],['Sync','Real-time data synchronization through Firebase.'],['Use','Announcements, attendance, resource distribution and coordination during the hackathon.']],
+ ly:['Room interface','Real-time sync','Firebase'],
+ st:['JavaScript','Firebase','Real-time systems'],lt:['Shipping under a deadline','Ephemeral state'],
+ ln:[['Wormhole on GitHub','https://github.com/voidconsole/wormhole']]},
+cosmic:{n:'Cosmic Circuits',s:'organized',y:'Mar – Apr 2026',g:2,q:'Can a free hardware hackathon be run properly by students?',
+ d:'A zero-cost hardware hackathon for 50+ student builders. I organized it and ran the technical side.',
+ w:'A Blueprint hardware hackathon in Bengaluru, run at zero cost for more than 50 student builders. I was lead organizer and technical director, from concept to delivery on the day.',
+ uh:[['Partners','Sponsorship support from Hack Club and AMD, and a venue partnership at Devfolio HQ.'],['Identity','The website, presentations, banners, stickers, ID cards and merchandise, all designed by me.'],['Technical track','I led the advanced track on IoT systems, wireless communication and embedded development, and judged the final buildathon.'],['Operations','Wormhole, built the night before, carried announcements and attendance.']],
+ ly:['Participants and mentors','Core team: kits, workshops, logistics','Sponsors and partners','Event identity and website'],
+ st:['HTML','CSS','JavaScript','UI design','Event operations'],lt:['Leading a multidisciplinary team','Working with sponsors','Designing one identity across every touchpoint'],
+ ln:[['Event documentation','https://github.com/voidconsole/cosmicircuits']]},
+matrix:{n:'Matrix',s:'built',y:'2025',g:2,q:'Can a flat screen fake depth using only size, distance and speed?',
+ d:'A 2D rendering experiment where depth appears from perspective scaling and parallax.',
+ w:'An exploration of how depth can emerge on a flat screen without any 3D renderer. Objects closer to the viewer are drawn larger and move faster, and distant ones shrink and slow down.',
+ uh:[['Relations','Explicit mathematical links between size, distance and speed.'],['Parallax','Motion parallax gives the sense of space.']],
+ ly:['Scene','Perspective scaling and parallax','2D drawing'],
+ st:['JavaScript','Processing.js','Motion simulation'],lt:['Perspective and parallax as plain math'],
+ ln:[['Matrix on GitHub','https://github.com/voidconsole/matrix']]},
+autopost:{n:'Autopost',s:'built',y:'2024 –',g:2,q:'What if a scheduler were as irregular as a person?',
+ d:'An automated posting pipeline that analyzes, generates and distributes content on irregular timing.',
+ w:'An automated social pipeline that analyzes, generates and distributes content while imitating non-deterministic human posting behavior.',
+ uh:[['Pipeline','Public APIs and generative AI engines chained into automated runs.'],['Timing','Randomized scheduling in place of a fixed cron, so output is spread the way a person’s would be.']],
+ ly:['Generation','APIs','Randomized scheduler'],
+ st:['Python','APIs','Automation','AI integration'],lt:['Orchestrating APIs','Randomized scheduling'],
+ ln:[['Autopost on GitHub','https://github.com/voidconsole/autopost']]},
+priceton:{n:'Priceton Formula',s:'built',y:'Mar 2023',g:2,q:'How do you price something creative without just charging by the hour?',
+ d:'A calculator for pricing creative work from time, materials, willingness to sell and frustration.',
+ w:'A tool that helps creators price their work. It weighs time invested, material costs, willingness to sell, frustration level and other parameters instead of an hourly rate.',
+ uh:[['Inputs','Time, materials, willingness to sell, frustration and a few more.'],['Output','A structured price estimate.']],
+ ly:['Input form','Pricing formula','Responsive interface'],
+ st:['JavaScript','Responsive web design'],lt:['Turning a vague judgment into a formula'],ln:[]},
+soil:{n:'From Soil To Stars',s:'made',y:'Nov 2023',g:2,q:'How humble were the beginnings of India’s space program?',
+ d:'A fan-made video on the growth of India’s space research, from very humble beginnings.',
+ w:'A fan-made video about how India’s space technology grew from very humble beginnings. Most of it was made in DaVinci Resolve, as both video composer and sound-effects station.',
+ uh:[['Resolve','Smart masking, object tracking, VFX and stabilization.'],['Extras','Thumbnails, background effects and overlays in Blender and Photoshop.']],
+ ly:['Final cut','Compositing and VFX','Sound design','Footage'],
+ st:['DaVinci Resolve','Blender','Adobe Photoshop'],lt:['Video composition','Sound design'],ln:[]},
+calcbook:{n:'The Inevitable Consequence',s:'published',y:'Oct – Dec 2025',g:2,q:'Why is calculus taught as how, and almost never as why?',
+ d:'A free 60-page book that takes calculus from counting dots on a stick to its advanced ideas.',
+ w:'A free book, The Inevitable Consequence of Counting Dots on a Stick. Calculus is Latin for the pebbles used for counting, and most sources explain how and sometimes what, but not why. The book runs on one continuous line of thought from counting dots on a stick to the essence of advanced calculus, in 60 pages. I wrote it for my grandfather.',
+ uh:[['Thesis','Calculus is more than area under a graph or slope of a curve.'],['Method','Brutally straightforward, so that anyone who dares to wonder can enjoy it.']],
+ ly:['Advanced ideas','The line of thought','Counting dots on a stick'],
+ st:['Mathematics','Scientific writing','Graphic design'],lt:['Explaining the why','Writing at book length'],
+ ln:[['Read the book','https://lnkd.in/djQq2q-M']]}
+};
+const ORDER=['tars','accelerus','sonarium','devoid','fluid','collision','varzone','maglev','canvas','nano','sudoku','nysm','thermo','smartlight','washware','wormhole','cosmic','matrix','autopost','priceton','soil','calcbook'];
+const dim=document.getElementById('dim'),dp=document.getElementById('dp'),root=document.documentElement;
+if(!dim||!dp)return;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let openId=null,trigger=null;
+let backId=null;
+/* Knowledge: a radial graph (generated from kb.txt). Fields sit near the centre and branch outward into subfields.
+   Levels: c conceptual (the ideas, understood qualitatively), t theoretical (with the formal math needed to actually solve problems), p practical (able to build real things).
+   An item is [level, text, year, endYear, [project ids], implied]. Year 0 or missing means undated.
+   Time units: year, grade (grade 0 began in 2014), age (3 in 2012, so age = year - 2009). Edit anything here and the map, replay, search and panels follow. */
+const LV=[['c','Conceptual','Understanding the ideas qualitatively: what it is and why.'],['t','Theoretical','With the formal math needed to actually solve problems.'],['p','Practical','Able to build real things with it.']];
+const FIELDS=[["k-physics","Physics","How the universe behaves, from forces and heat to fields, spacetime and quanta."],["k-chem","Chemistry","Reactions, the periodic table, carbon compounds and living things."],["k-eng","Engineering","Circuits, boards and machines that sense and move, and the parts that house them."],["k-comp","Computing","Languages, systems, algorithms and simulations, and what gets built on them."],["k-design","Design","Drawing, sound, interfaces, video and 3D."],["k-hum","Humanities","Writing, speaking, and the people and history around the science."],["k-math","Mathematics","The language the rest is written in, from arithmetic to abstract algebra."]];
+const SUBS=[
+["k-mech","k-physics","Mechanics","Mechanics and waves","Forces, motion, oscillations and fluids, from pushing things around to deriving every rule myself.",[["c","Kinetic and potential energy",2012,2016,[],0],["c","Centrifugal, centripetal and gravitational forces",2012,2016,[],0],["p","Taking toys apart and putting them back together",2012,2016,[],0],["p","Pressure venturi sprayer",2012,2016,[],0],["c","Newton’s laws",2017,0,[],0],["c","Speed, velocity and acceleration",2017,0,[],1],["c","Weight, mass and friction",2017,0,[],1],["c","Pressure",2017,0,[],1],["c","Simple machines",2017,0,[],1],["c","Work, energy and power",2017,0,[],1],["c","Force and pressure",2018,0,[],1],["c","Sound as vibration",2018,0,[],1],["c","Motion graphs and the equations of motion",2018,0,[],1],["p","RC car floor sweeper",2018,0,[],0],["p","Bladeless fan",2018,0,[],0],["p","Spider fluid with glue and gel",2019,0,[],0],["t","Newtonian mechanics",2022,0,[],0],["t","Kinematics in one and two dimensions",2022,0,[],1],["t","Projectile motion",2022,0,[],1],["t","Relative motion",2022,0,[],1],["t","Newton’s laws with pulleys and constraints",2022,0,[],1],["t","Static, kinetic and rolling friction",2022,0,[],1],["t","Work–energy theorem",2022,0,[],1],["t","Conservative forces and potential energy",2022,0,[],1],["t","Linear momentum and impulse",2022,0,[],1],["t","Collisions in one and two dimensions",2022,0,[],1],["t","Centre of mass",2022,0,[],1],["t","Uniform and non-uniform circular motion",2022,0,[],1],["t","Torque and equilibrium",2023,0,[],1],["t","Moment of inertia and rotational dynamics",2023,0,[],1],["t","Angular momentum and its conservation",2023,0,[],1],["t","Rolling without slipping",2023,0,[],1],["t","Kepler’s laws",2023,0,[],1],["t","Gravitational potential, orbital and escape velocity",2023,0,[],1],["t","Elasticity: stress, strain and moduli",2023,0,[],1],["t","Simple harmonic motion",2024,0,[],1],["t","Springs, pendulums and damped oscillation",2024,0,[],1],["t","Wave motion and the wave equation",2024,0,[],1],["t","Superposition and standing waves",2024,0,[],1],["t","Beats and the Doppler effect",2024,0,[],1],["t","Speed and intensity of sound",2024,0,[],1],["t","Fluid statics: pressure and buoyancy",2024,0,[],1],["t","Bernoulli’s equation and the equation of continuity",2024,0,[],1],["t","Viscosity and Stokes’ law",2024,0,[],1],["t","Surface tension and capillarity",2024,0,[],1],["t","Lagrangian mechanics",2026,0,[],0],["t","Hamiltonian mechanics and phase space",2026,0,[],0],["t","Principle of least action",2026,0,[],0],["t","Generalized coordinates",2026,0,[],0],["t","Noether’s theorem",2026,0,[],0],["t","Calculus of variations",2026,0,[],1],["t","Central forces and the Kepler problem",2026,0,[],1],["t","Non-inertial frames and the Coriolis force",2026,0,[],1],["t","Rigid-body rotation in three dimensions",2026,0,[],1],["t","Dimensional analysis and estimation",2026,0,[],1],["t","Error analysis and experimental method",2026,0,[],1],["p","Momentum transfer",2025,0,["collision"],0],["p","Elastic collision math",2025,0,["collision"],0],["p","Particle systems and local interaction",2025,0,["collision"],0],["p","Emergent fluid behavior versus Navier–Stokes",2025,0,["fluid"],0]]],
+["k-therm","k-physics","Thermodynamics","Thermodynamics","Heat, entropy and why things run down.",[["c","Hot and cold",2012,2016,[],1],["c","Heat flows from hot to cold",2012,2016,[],1],["c","Laws of thermodynamics",2020,0,[],0],["c","Temperature and heat",2020,0,[],1],["c","Conduction, convection and radiation",2020,0,[],1],["c","Change of state",2020,0,[],1],["t","Thermal expansion",2024,0,[],1],["t","Calorimetry and specific heat",2024,0,[],1],["t","Heat transfer and Newton’s law of cooling",2024,0,[],1],["t","Stefan–Boltzmann law and Wien’s displacement",2024,0,[],1],["t","Kinetic theory of gases",2024,0,[],1],["t","Degrees of freedom and equipartition",2024,0,[],1],["t","Mean free path",2024,0,[],1],["t","Ideal gas processes",2024,0,[],1],["t","First law of thermodynamics",2024,0,[],1],["t","Heat engines and the Carnot cycle",2024,0,[],1],["t","Second law and entropy",2024,0,[],1],["t","Advanced thermodynamics",2025,0,[],0],["t","Engineering thermodynamics",2025,0,[],0],["t","Entropy and statistical mechanics",2025,0,[],0],["t","Non-linear thermal dynamics",2026,0,["thermo"],0],["p","Thermocouple thermal regulation",2026,0,["thermo"],0]]],
+["k-em","k-physics","EM and optics","Electromagnetism and optics","Light, charge and magnetism, and the equations that tie them together.",[["c","Optics",2017,0,[],0],["c","Magnetism",2017,0,[],0],["c","Reflection and refraction",2017,0,[],1],["c","Mirrors and lenses",2017,0,[],1],["c","Magnets and magnetic fields",2017,0,[],1],["c","Static electricity",2017,0,[],1],["p","Pinhole camera",2017,0,[],0],["p","Periscope",2017,0,[],0],["p","Ultra scope",2017,0,[],0],["c","Electricity",2018,0,[],0],["c","Electric current and circuits",2018,0,[],1],["c","Heating effect of current",2018,0,[],1],["c","Electromagnet",2018,0,[],1],["c","Electromagnetic induction in outline",2018,0,[],1],["c","Dispersion of light and the human eye",2018,0,[],1],["p","Self-propelling electromagnetic car design",2019,0,[],0],["t","Electromagnetic theory",2022,0,[],0],["t","Magnetohydrodynamic drives",2023,0,[],0],["t","Coulomb’s law",2023,0,[],1],["t","Electric field and Gauss’s law",2023,0,[],1],["t","Electric potential and potential energy",2023,0,[],1],["t","Capacitors and dielectrics",2023,0,[],1],["t","Ohm’s law and Kirchhoff’s rules",2023,0,[],1],["t","Resistivity and drift velocity",2023,0,[],1],["t","Wheatstone bridge and potentiometer",2023,0,[],1],["t","Ray optics",2024,0,[],0],["t","Maxwell’s equations",2024,0,[],0],["t","Biot–Savart law and Ampère’s law",2024,0,[],1],["t","Force on moving charges and the Lorentz force",2024,0,[],1],["t","Cyclotron and moving-coil galvanometer",2024,0,[],1],["t","Magnetic materials and earth’s magnetism",2024,0,[],1],["t","Faraday’s law and Lenz’s law",2024,0,[],1],["t","Self- and mutual inductance",2024,0,[],1],["t","AC circuits, LCR resonance and transformers",2024,0,[],1],["t","Spherical mirrors and thin lenses",2024,0,[],1],["t","Prisms and optical instruments",2024,0,[],1],["t","Total internal reflection",2024,0,[],1],["t","Electrodynamics",2025,0,[],0],["t","Electromagnetic potentials",2025,0,[],0],["t","Displacement current",2025,0,[],1],["t","Electromagnetic waves and the spectrum",2025,0,[],1],["t","Wave optics: Huygens’ principle",2025,0,[],1],["t","Interference and Young’s double slit",2025,0,[],1],["t","Diffraction and polarization",2025,0,[],1],["t","Resolving power",2025,0,[],1],["t","Radiation",2026,0,[],0],["t","Transmission line theory",2026,0,[],0],["t","Distributed parameters and characteristic impedance",2026,0,[],0],["t","Reflection coefficients",2026,0,[],0]]],
+["k-rel","k-physics","Relativity","Relativity and cosmos","Space, time and the biggest objects in them, first as ideas and then as mathematics.",[["c","Black holes",2019,0,[],0],["c","Neutron stars",2019,0,[],0],["c","Basic relativity",2019,0,[],0],["c","Relativity",2020,0,[],0],["c","Special relativity, as ideas",2021,0,[],0],["c","Dark matter versus gravity",2021,0,[],0],["c","General relativity, as ideas",2022,0,[],0],["c","Basic astrophysics and astronomy",2022,0,[],0],["c","Baryon asymmetry",2022,0,[],0],["c","Penrose diagrams",2024,0,[],0],["t","Time dilation and the Lorentz factor",2025,0,[],0],["t","Lorentz transformations",2025,0,[],0],["t","Tensors and the field equations",2026,0,[],0],["t","Minkowski spacetime geometry",2026,0,[],0],["t","Special and general relativity",2026,0,[],0]]],
+["k-quantum","k-physics","Quantum","Quantum and nuclear","From atoms to fields, and what looking at a quantum system does to it.",[["c","Protons, electrons and neutrons",2017,0,[],0],["c","Atoms and molecules",2017,0,[],1],["c","Young’s double slit",2021,0,[],0],["c","Entanglement",2021,0,[],0],["c","Schrödinger’s cat",2021,0,[],0],["c","The standard model",2021,0,[],0],["c","Wave–particle duality",2021,0,[],1],["t","Photoelectric effect and photons",2024,0,[],1],["t","de Broglie waves",2024,0,[],1],["t","Davisson–Germer experiment",2024,0,[],1],["t","Rutherford and Bohr models",2024,0,[],1],["t","Hydrogen spectrum",2024,0,[],1],["t","X-rays and characteristic spectra",2024,0,[],1],["t","Nuclear size, binding energy and mass defect",2025,0,[],1],["t","Radioactivity and decay laws",2025,0,[],1],["t","Fission and fusion",2025,0,[],1],["t","Semiconductors, p–n junctions and diodes",2025,0,[],1],["t","Logic gates",2025,0,[],1],["t","Communication systems",2025,0,[],1],["t","Quantum mechanics",2025,0,[],0],["t","Schrödinger equation",2025,0,[],0],["t","Operator formalism",2025,0,[],0],["t","Quantum field theory",2025,0,[],0],["t","Canonical quantization",2026,0,[],0],["t","Feynman diagrams",2026,0,[],0],["t","Quantum electrodynamics",2026,0,[],0],["t","Quantum chromodynamics",2026,0,[],0],["t","SU(3) gauge symmetry",2026,0,[],0],["t","Color charge and asymptotic freedom",2026,0,[],0],["p","Probabilistic observation and measurement",2026,0,["nysm"],0]]],
+["k-pchem","k-chem","Physical","Physical chemistry","Why reactions go, how fast, and how much energy they carry.",[["c","Physical and chemical changes",2014,0,[],1],["c","Solids, liquids and gases",2014,0,[],1],["c","Elephant toothpaste",2017,0,[],0],["c","Oxidation reactions",2018,0,[],0],["c","Neutralisation",2018,0,[],0],["c","Solubility",2018,0,[],0],["c","Combustion and flame",2018,0,[],1],["c","Rusting and corrosion",2018,0,[],1],["c","Chemical reactions and equations",2018,0,[],1],["c","Rate of a reaction in outline",2018,0,[],1],["t","Mole concept and stoichiometry",2024,0,[],1],["t","Atomic structure: Bohr model, quantum numbers and orbitals",2024,0,[],1],["t","Electronic configuration",2024,0,[],1],["t","Gas laws and kinetic theory of gases",2024,0,[],1],["t","Real gases and the van der Waals equation",2024,0,[],1],["t","Liquid state and vapour pressure",2024,0,[],1],["t","Chemical thermodynamics: enthalpy, entropy and Gibbs energy",2025,0,[],1],["t","Hess’s law and thermochemistry",2025,0,[],1],["t","Chemical equilibrium and Le Chatelier’s principle",2025,0,[],1],["t","Ionic equilibrium, pH and buffers",2025,0,[],1],["t","Solubility product",2025,0,[],1],["t","Redox reactions",2025,0,[],1],["t","Electrochemistry: cells, Nernst equation and electrolysis",2025,0,[],1],["t","Chemical kinetics: rate laws and the Arrhenius equation",2025,0,[],1],["t","Solutions and colligative properties",2025,0,[],1],["t","Solid state and unit cells",2025,0,[],1],["t","Surface chemistry, adsorption and catalysis",2025,0,[],1],["p","Volumetric analysis and titration",2025,0,[],1]]],
+["k-ichem","k-chem","Inorganic","Inorganic chemistry","The periodic table and what each element does.",[["c","Elements, compounds and mixtures",2014,0,[],1],["c","Separation of mixtures",2014,0,[],1],["c","Water",2014,0,[],1],["c","Acids, bases and salts",2018,0,[],1],["c","Metals and non-metals",2018,0,[],1],["c","Periodic table",2021,0,[],0],["c","Periodic classification of elements",2021,0,[],1],["t","Periodic properties: radius, ionization energy and electronegativity",2024,0,[],1],["t","Chemical bonding and molecular structure",2024,0,[],1],["t","VSEPR and hybridization",2024,0,[],1],["t","Molecular orbital theory",2024,0,[],1],["t","Hydrogen",2024,0,[],1],["t","s-block elements",2024,0,[],1],["t","p-block elements",2025,0,[],1],["t","d- and f-block elements",2025,0,[],1],["t","Coordination compounds and crystal field theory",2025,0,[],1],["t","General principles of metallurgy",2025,0,[],1],["t","Environmental chemistry",2025,0,[],1],["p","Qualitative salt analysis",2025,0,[],1]]],
+["k-ochem","k-chem","Organic","Organic chemistry","Carbon compounds, their structures and what they turn into.",[["c","Carbon and its compounds",2020,0,[],1],["c","Homologous series and nomenclature",2020,0,[],1],["c","Soaps and detergents",2020,0,[],1],["c","Ethanol and ethanoic acid",2020,0,[],1],["t","General organic chemistry: inductive effect, resonance and hyperconjugation",2025,0,[],1],["t","Isomerism and stereochemistry",2025,0,[],1],["t","Alkanes, alkenes and alkynes",2025,0,[],1],["t","Benzene and aromaticity",2025,0,[],1],["t","Haloalkanes and haloarenes",2025,0,[],1],["t","SN1, SN2, E1 and E2",2025,0,[],1],["t","Alcohols, phenols and ethers",2025,0,[],1],["t","Aldehydes and ketones",2026,0,[],1],["t","Carboxylic acids and derivatives",2026,0,[],1],["t","Amines",2026,0,[],1],["t","Biomolecules: carbohydrates, proteins, vitamins, nucleic acids",2026,0,[],1],["t","Polymers",2026,0,[],1],["t","Chemistry in everyday life",2026,0,[],1],["t","Purification and characterisation of organic compounds",2026,0,[],1]]],
+["k-bio","k-chem","Biology","Biology","Plants, bodies and ecosystems, from the school syllabus up to grade 10.",[["c","Living and non-living things",2014,0,[],1],["c","Plants and animals",2014,0,[],1],["c","Parts of a plant",2014,0,[],1],["c","The human body and the senses",2014,0,[],1],["c","Food and the digestive system",2016,0,[],1],["c","Habitats and adaptation",2016,0,[],1],["c","Elementary botany",2019,0,[],0],["c","Nutrition in plants and animals",2020,0,[],1],["c","Respiration",2020,0,[],1],["c","Transport and excretion",2020,0,[],1],["c","Reproduction in plants and animals",2020,0,[],1],["c","The cell: structure and function",2020,0,[],1],["c","Tissues",2023,0,[],1],["c","Diversity in living organisms",2023,0,[],1],["c","Health and disease",2023,0,[],1],["c","Natural resources",2023,0,[],1],["c","Life processes",2024,0,[],1],["c","Control and coordination",2024,0,[],1],["c","Heredity and evolution",2024,0,[],1],["c","Our environment and ecosystems",2024,0,[],1]]],
+["k-alg","k-math","Algebra","Algebra and groups","Arithmetic and algebra up to groups and hypercomplex numbers.",[["c","Elementary arithmetic",2012,2016,[],0],["c","Counting, place value and the four operations",2014,0,[],1],["c","Fractions and decimals",2014,0,[],1],["c","Factors and multiples",2014,0,[],1],["c","Elementary algebra",2019,0,[],0],["c","40 digits of pi, for no reason",2019,0,[],0],["c","Integers and rational numbers",2020,0,[],1],["c","Exponents and powers",2020,0,[],1],["c","Linear equations",2020,0,[],1],["c","Ratio, proportion and percentages",2020,0,[],1],["t","Quadratic equations",2022,0,[],1],["t","Polynomials and the remainder theorem",2022,0,[],1],["t","Arithmetic and geometric progressions",2022,0,[],1],["t","Sets, relations and functions",2022,0,[],1],["t","Complex numbers",2024,0,[],1],["t","Sequences and series",2024,0,[],1],["t","Inequalities",2024,0,[],1],["t","Mathematical induction",2024,0,[],1],["t","Binomial theorem",2024,0,[],1],["t","Quaternions, sedenions and their relatives",2025,0,[],0],["t","Lattices",2025,0,[],0],["t","Abstract algebra",2026,0,[],0],["t","Group theory",2026,0,[],0],["t","Subgroups and cyclic groups",2026,0,[],0],["t","Normal subgroups",2026,0,[],0],["t","Homomorphisms and isomorphisms",2026,0,[],0],["t","Rings and fields",2026,0,[],0],["t","Functional equations",2026,0,[],1],["t","Polynomial problems at olympiad level",2026,0,[],1]]],
+["k-calc","k-math","Calculus","Calculus and analysis","Rates, accumulation and change, from limits to fields.",[["t","Differentiation",2023,0,[],0],["t","Limits and continuity",2023,0,[],1],["t","Differentiability",2023,0,[],1],["t","Derivatives of standard functions",2023,0,[],1],["t","Chain, product and quotient rules",2023,0,[],1],["t","Applications of derivatives: tangents, maxima, minima, rates",2023,0,[],1],["t","Mean value theorems",2023,0,[],1],["t","Integration",2024,0,[],0],["t","Differential equations",2024,0,[],0],["t","Indefinite integrals and methods",2024,0,[],1],["t","Definite integrals and their properties",2024,0,[],1],["t","Area under curves",2024,0,[],1],["t","First-order differential equations",2024,0,[],1],["t","Linear and homogeneous differential equations",2024,0,[],1],["t","Vector calculus",2025,0,[],0],["t","Multivariable differentiation",2025,0,[],1],["t","Multiple integrals",2025,0,[],1],["t","Gradient, divergence and curl",2025,0,[],1],["t","Line and surface integrals",2025,0,[],1],["t","Real analysis",2025,0,[],1],["t","Series and convergence",2025,0,[],1],["p","Explaining calculus from counting to advanced ideas, in a free book",2025,0,["calcbook"],0]]],
+["k-la","k-math","Linear algebra","Linear algebra and tensors","Vectors, matrices and the objects that transform with them.",[["t","Vectors and matrices",2024,0,[],0],["t","Vector algebra: dot and cross products",2024,0,[],1],["t","Scalar and vector triple products",2024,0,[],1],["t","Matrices and determinants",2024,0,[],1],["t","Inverse of a matrix and Cramer’s rule",2024,0,[],1],["t","Systems of linear equations",2024,0,[],1],["t","Linear algebra",2025,0,[],0],["t","Eigenvalues and eigenvectors",2025,0,[],0],["t","Tensors",2025,0,[],0],["t","Vector spaces",2025,0,[],1],["t","Linear transformations",2025,0,[],1],["t","Diagonalization",2025,0,[],1],["t","Inner product spaces",2025,0,[],1],["t","Spectral theory",2025,0,[],1]]],
+["k-geo","k-math","Geometry","Geometry and trigonometry","Shapes, space and the angles inside them.",[["c","Shapes and symmetry",2014,0,[],1],["c","Perimeter and area",2014,0,[],1],["c","Angles, triangles and quadrilaterals",2018,0,[],1],["c","Circles",2018,0,[],1],["c","Mensuration",2018,0,[],1],["c","Congruence and similarity",2021,0,[],1],["c","Constructions",2021,0,[],1],["c","Pythagoras’ theorem",2021,0,[],1],["t","Trigonometry",2023,0,[],0],["t","Trigonometric ratios and identities",2023,0,[],1],["t","Heights and distances",2023,0,[],1],["t","Inverse trigonometric functions",2023,0,[],1],["t","Trigonometric equations",2023,0,[],1],["t","Properties of triangles",2023,0,[],1],["t","Coordinate geometry: lines and circles",2024,0,[],1],["t","Parabola, ellipse and hyperbola",2024,0,[],1],["t","Conic sections",2024,0,[],1],["t","Three-dimensional geometry",2024,0,[],1],["t","Direction cosines and ratios",2024,0,[],1],["t","Euclidean geometry at olympiad level",2026,0,[],1],["t","Projective and inversive methods",2026,0,[],1]]],
+["k-stat","k-math","Probability","Probability and statistics","Chance, data and what many measurements say together.",[["c","Statistics",2020,0,[],0],["c","Regression",2020,0,[],0],["c","Data handling",2020,0,[],1],["c","Mean, median and mode",2020,0,[],1],["c","Chance and simple probability",2020,0,[],1],["t","Permutations and combinations",2024,0,[],1],["t","Probability: conditional probability and Bayes’ theorem",2024,0,[],1],["t","Random variables",2024,0,[],1],["t","Binomial and normal distributions",2024,0,[],1],["t","Measures of dispersion",2024,0,[],1],["t","Stochastic processes",2026,0,[],0],["t","Random number generators",2026,0,[],0]]],
+["k-nt","k-math","Number theory","Number theory and combinatorics","Integers, primes, counting and proof.",[["t","Number theory",2026,0,[],0],["t","Divisibility and prime factorization",2026,0,[],0],["t","Euclidean algorithm",2026,0,[],0],["t","Congruences and modular arithmetic",2026,0,[],0],["t","Fermat’s little theorem",2026,0,[],0],["t","Euler’s totient function",2026,0,[],0],["t","Quadratic residues",2026,0,[],0],["t","Diophantine equations",2026,0,[],1],["t","Combinatorics: pigeonhole, invariants and double counting",2026,0,[],1],["t","Graph theory at olympiad level",2026,0,[],1],["t","Inequalities: AM–GM, Cauchy–Schwarz",2026,0,[],1],["t","Olympiad proof techniques",2026,0,[],1]]],
+["k-elec","k-eng","Electronics","Electronics","From a first soldered circuit to power, signals and transmission lines.",[["p","Diodes",2018,0,[],0],["p","LEDs",2018,0,[],0],["p","Motors",2018,0,[],0],["p","ICs",2018,0,[],0],["p","Transistors",2018,0,[],0],["p","Capacitors",2018,0,[],0],["p","Soldering",2018,0,[],0],["p","Batteries",2018,0,[],0],["p","Air conditioner from a laptop fan and an ice tray",2018,0,[],0],["p","Type 2 perpetual motion machine, designed as an electromagnetic car",2019,0,[],0],["t","Circuit analysis",2018,0,[],1],["p","NPN transistors driving 12 V RGB strips",2024,0,["smartlight"],0],["p","Switching between a potentiometer and microcontroller control",2024,0,["smartlight"],0],["t","Transmission line theory",2026,0,[],0],["t","Capacitor memory circuits",2026,0,[],0],["t","Inductor switching and turn-off spikes",2026,0,[],0],["t","Self-inductance feedback",2026,0,[],0],["t","Triacs",2026,0,[],0],["p","Simple analog potentiometer resistance gauge",2026,0,[],0]]],
+["k-emb","k-eng","Embedded","Embedded and IoT","Small boards, radios and actuators.",[["p","Arduino UNO",2021,0,[],0],["p","Raspberry Pi",2023,0,[],0],["p","IoT and smart embedded devices over Wi-Fi and Bluetooth",2023,0,[],0],["p","Servo control and magnetic levitation",2023,0,["maglev"],0],["p","Timing-based RPM reconstruction",2023,0,["maglev"],0],["p","Geolocation math and RGB sync",2023,0,["maglev"],0],["p","HC-05 Bluetooth",2023,0,["maglev"],0],["p","ESP32 and ESP8266",2024,0,[],0],["p","Arduino Nano BLE and low-power logic",2025,0,["nano"],0],["p","Sensor integration",2025,0,["nano"],0],["p","Bluetooth Low Energy",2025,0,["nano","maglev"],0],["p","STM32 H7 bare-metal firmware",2026,0,[],0],["p","Embedded C and C++",2026,0,[],0],["p","Real-time sensor fusion",2026,0,[],0],["p","Finite state machine architecture",2026,0,["washware"],0],["p","Hardware safety interlocks",2026,0,["washware"],0],["p","Thermocouple thermal regulation",2026,0,["thermo"],0]]],
+["k-robot","k-eng","Control","Control and robotics","Feedback loops that keep a moving machine stable, and bring it home.",[["p","Attempted RC plane",2018,0,[],0],["p","Robotics",2020,0,[],0],["p","Robotic programming",2021,0,[],0],["p","Solar powered multi-purpose rover, designed for school",2023,0,[],0],["t","Control theory",2026,0,[],0],["t","Multi-stage PID control",2026,0,[],0],["t","Telemetry",2026,0,[],0],["p","Multi-loop PID control",2026,0,["accelerus"],0],["p","Active fin stabilization",2026,0,["accelerus"],0],["p","Telemetry and GPS-guided recovery",2026,0,["accelerus"],0],["p","Safety interlocks and sensor feedback",2026,0,["accelerus"],0],["p","Non-linear dynamic PID",2026,0,["thermo"],0],["p","Wi-Fi temperature control",2026,0,["thermo"],0]]],
+["k-cad","k-eng","CAD & fab","CAD and fabrication","Designing a part, then making it.",[["t","Smart solar extractor, theory and sketches",2022,0,[],0],["p","Building and testing the smart solar extractor",2023,0,[],0],["p","GCODE",2023,0,[],0],["p","Parametric 3D modeling",2024,0,[],0],["p","CAM execution",2024,0,[],0],["p","G-code generation",2024,0,[],0],["p","3D printing parameter optimization",2024,0,[],0],["p","Fusion 360",2024,0,[],0],["p","Cura",2024,0,[],0],["p","Casing for the thermosynth",2026,0,["thermo"],0]]],
+["k-draw","k-design","Drawing","Drawing","Pencil, pastel and the first comics.",[["p","Comics",2009,2011,[],0],["p","Mazes for cats",2009,2011,[],0],["p","Pencil sketching",2012,2016,[],0],["p","Kaleidoscopes",2012,2016,[],0],["p","Post boxes",2012,2016,[],0],["p","Oil pastels",2019,0,[],0],["p","Realistic pencil sketches",2020,0,[],0]]],
+["k-sound","k-design","Sound","Sound and music","Piano, audio composition, and sound that responds to where you stand.",[["p","Piano",2017,0,[],0],["p","Audio composition and sound effects",2023,0,[],0],["p","Procedural audio synthesis",2025,0,["sonarium"],0],["p","Mapping position to emotional spectra",2025,0,["sonarium"],0]]],
+["k-digital","k-design","Graphic & UI","Graphic and UI design","Layout, type and interfaces, from a first office suite to design systems.",[["p","Google Office Suite",2018,0,[],0],["p","Photoshop",2021,0,[],0],["p","Figma",2022,0,[],0],["p","Graphic design",2022,0,[],0],["p","Magazine design with a custom glassmorphism, Air Force themed system",2024,0,[],0],["p","Vector illustration",2024,0,[],0],["p","Raster manipulation",2024,0,[],0],["p","Design systems",2024,0,[],0],["p","Typography",2024,0,[],0],["p","Layout composition",2024,0,[],0],["p","Rapid prototyping",2024,0,[],0],["p","Event identity system: website, banners, stickers, ID cards and merchandise",2026,0,["cosmic"],0]]],
+["k-vid","k-design","Video & 3D","Video and 3D","Moving images, modelled worlds and the pipelines that render them.",[["p","Blender",2021,0,[],0],["p","Game development",2021,0,[],0],["p","DaVinci Resolve",2023,0,["soil"],0],["p","Smart masking and object tracking",2023,0,["soil"],0],["p","VFX and stabilization",2023,0,["soil"],0],["p","Non-linear editing",2023,0,[],0],["p","Advanced color grading",2023,0,[],0],["p","Node-based visual compositing",2023,0,[],0],["p","Polygonal modeling",2024,0,[],0],["p","Procedural geometry",2024,0,[],0],["p","Rendering pipelines",2024,0,[],0],["p","Spatial asset generation",2024,0,[],0]]],
+["k-prog","k-comp","Programming","Programming languages","From LOGO and blocks to C, Python and Julia.",[["c","LOGO programming",2017,0,[],0],["c","Block programming",2020,0,[],0],["c","Programming fundamentals",2020,0,[],0],["p","Python",2020,0,[],0],["p","MIT App Inventor",2021,0,[],0],["p","C",2021,0,[],0],["p","JavaScript",2021,0,[],0],["p","HTML",2021,0,[],0],["p","CSS",2021,0,[],0],["p","Dart",2022,0,[],0],["p","Windows Batch",2022,0,[],0],["p","SQL",2023,0,[],0],["p","Bash",2023,0,[],0],["p","MATLAB",2024,0,[],0],["p","Julia",2024,0,[],0],["p","Object-oriented programming",2024,0,[],0],["p","Modular programming",2024,0,[],0],["p","Test-driven development",2024,0,[],0],["p","Functional programming",2024,0,[],0],["p","C++",2023,0,[],0],["c","Reading Go, Rust, Java, Kotlin, Swift and TypeScript",2026,0,[],1]]],
+["k-sys","k-comp","Systems","Systems and Linux","Shells, operating systems and the machine underneath.",[["p","Linux",2020,0,[],0],["p","Windows Batch",2022,0,[],0],["p","Command Prompt",2022,0,[],0],["p","Bash",2023,0,[],0],["p","Raspberry Pi servers",2023,0,[],0],["p","Arch Linux",2025,0,[],0],["p","Custom chroot installations",2025,0,[],0],["p","Kernel configuration",2025,0,[],0],["p","Hyprland and Wayland",2025,0,[],0],["t","Low-level computer architecture",2025,0,[],0],["c","Computer basics: hardware, software and networks",2024,0,[],1],["p","Git and GitHub",2024,0,[],0],["p","Command-line tooling",2024,0,[],0],["p","SQLite in WAL mode",2026,0,[],0],["p","Linux server administration",2026,0,[],0]]],
+["k-algo","k-comp","Algorithms","Algorithms","Data structures, heuristics and randomness.",[["t","Algorithms and data structures",2024,0,[],0],["t","Arrays, stacks and queues",2024,0,[],1],["t","Sorting and searching",2024,0,[],1],["t","Recursion",2024,0,[],1],["t","Complexity and big-O",2024,0,[],1],["t","Hash tables and trees",2024,0,[],1],["p","Heuristic constraint reduction",2024,0,["sudoku"],0],["p","Possibility-space reduction",2024,0,["sudoku"],0],["p","Constraint propagation",2024,0,["sudoku"],0],["t","Stochastic algorithms",2026,0,[],0],["t","Random number generators",2026,0,[],0],["t","Graph algorithms",2026,0,[],1],["t","Dynamic programming",2026,0,[],1],["t","Greedy methods",2026,0,[],1]]],
+["k-web","k-comp","Web & apps","Web and apps","Pages, services and apps, including ones that run in real time.",[["p","HTML and CSS",2021,0,[],0],["p","Newspaper website",2021,0,[],0],["p","Climate-change campaign website",2021,0,[],0],["p","COVID-19 rapid test image classifier",2021,0,[],0],["p","Patient health recording app",2021,0,[],0],["p","Voice-enabled multiplication app",2021,0,[],0],["p","Firebase",2022,0,[],0],["p","Flutter",2022,0,[],0],["p","Healthcare management system for Asuji",2022,0,[],0],["p","Node.js",2023,0,[],0],["p","React",2023,0,[],0],["p","Semantic HTML",2023,0,[],0],["p","Responsive web design",2023,0,[],0],["p","Frontend development specialization",2023,0,[],0],["p","Pricing tool for creative work",2023,0,["priceton"],0],["p","jQuery",2024,0,[],0],["p","Vite",2024,0,[],0],["p","Selenium and browser automation",2024,0,[],0],["p","SASS",2024,0,[],0],["p","Tailwind",2024,0,[],0],["p","Cross-browser compatibility",2024,0,[],0],["p","React hooks",2024,0,[],0],["p","State management",2024,0,[],0],["p","Routing",2024,0,[],0],["p","Testing with Jest",2024,0,[],0],["p","Formik and Yup",2024,0,[],0],["p","Chakra UI",2024,0,[],0],["p","React Native",2025,0,[],0],["p","Deno",2025,0,[],0],["p","WebSockets",2025,0,[],0],["p","Electron.js",2025,0,[],0],["p","Firestore and Firebase Authentication",2025,0,[],0],["p","DOM, CSS and browser rendering",2025,0,["canvas"],0],["p","Custom rendering engines",2025,0,["canvas"],0],["p","Real-time sync and live voting",2025,0,["varzone"],0],["p","Role-based participation",2025,0,["varzone"],0],["p","State machines",2025,0,["varzone"],0],["p","Flutter and Android control apps",2026,0,["devoid","maglev"],0],["p","Real-time announcement and attendance server",2026,0,["wormhole"],0],["p","Event website and timeline",2026,0,["cosmic"],0]]],
+["k-ai","k-comp","AI & ML","AI and machine learning","Models that learn from data, starting with chatbots and decision trees.",[["c","AI models",2020,0,[],0],["c","Neural networks",2020,0,[],0],["p","Chatbots",2020,0,[],0],["p","Decision trees",2020,0,[],0],["p","Image classifier",2020,0,[],0],["p","AI judging and moderation",2025,0,["varzone"],0]]],
+["k-sec","k-comp","Security","Security and crypto","Keeping messages private, on infrastructure whose trust ends at a machine I control.",[["p","Cybersecurity",2024,0,[],0],["p","Reconnaissance and vulnerability assessment",2024,0,[],0],["p","Network exploitation fundamentals",2024,0,[],0],["p","Traffic interception",2024,0,[],0],["p","Kali Linux",2024,0,[],0],["t","Cryptography",2026,0,[],0],["t","Encryption",2026,0,[],0],["t","AES-256-GCM",2026,0,[],0],["t","Zero-knowledge architecture",2026,0,[],0],["t","Cryptographic separation of duties",2026,0,[],0],["p","NGINX reverse proxies",2026,0,["devoid"],0],["p","TLS transport security",2026,0,["devoid"],0],["p","Self-signed OpenSSL certificates",2026,0,["devoid"],0],["p","Ephemeral X25519 key exchange",2026,0,["devoid"],0],["p","Layered tunnels and zero-knowledge design",2026,0,["devoid"],0],["p","Blind-router server design",2026,0,["devoid"],0]]],
+["k-lang","k-comp","Lang. design","Language design","What a programming language looks like when uncertainty and time are built in.",[["t","Probabilistic and temporal execution",2025,0,["tars"],0],["t","Lattices and non-deterministic control flow",2025,0,["tars"],0],["p","Hand-written lexers",2025,0,["tars"],0],["p","AST parsers",2025,0,["tars"],0],["p","Execution runtimes",2025,0,["tars"],0],["p","Interpreters and compilers",2025,0,["tars"],0],["p","CLI tooling",2025,0,["tars"],0],["p","VS Code extension",2026,0,["tars"],0],["p","Syntax highlighting and diagnostics",2026,0,["tars"],0]]],
+["k-sim","k-comp","Simulation","Simulation","Building a world out of rules, and watching what it does.",[["p","Creative coding",2021,0,[],0],["p","p5.js",2025,0,[],0],["p","Scientific visualization",2025,0,[],0],["p","Computational modeling",2025,0,[],0],["p","Computational physics",2025,0,[],0],["p","Emergent fluid behavior",2025,0,["fluid"],0],["p","Hexagonal lattice formation",2025,0,["fluid"],0],["p","Vector fields",2025,0,["fluid"],0],["p","Tunnelling fixes and wall collisions",2026,0,["fluid"],0],["p","SVG path rendering",2026,0,["fluid"],0],["p","Spatial maps for speed",2026,0,["fluid"],0],["p","Perspective and parallax on a flat screen",2025,0,["matrix"],0],["t","Numerical methods",2025,0,[],0],["t","Navier–Stokes",2025,0,[],0],["t","Statistical mechanics of particle systems",2025,0,[],0]]],
+["k-write","k-hum","Writing","Writing and speaking","English, argument and explaining things so someone else can follow.",[["c","Reading and phonics",2014,0,[],1],["c","Grammar and vocabulary",2014,0,[],1],["c","Comprehension and composition",2014,0,[],1],["c","Drama",2016,0,[],0],["c","Elementary school captain",2019,0,[],0],["c","Letter, essay and report writing",2020,0,[],1],["c","Literature: prose and poetry",2020,0,[],1],["c","Reading comprehension",2020,0,[],1],["c","Editing a school magazine",2023,0,[],1],["c","Public speaking and pitching ideas",2023,0,[],1],["p","Chief editor of a school magazine",2024,0,[],0],["p","Scientific writing",2024,0,[],0],["p","A free calculus book, the Inevitable Consequence",2025,0,["calcbook"],0],["p","Tech conference talks",2026,0,[],0]]],
+["k-soc","k-hum","Society","Society and history","History, geography, civics and economics as the school taught them, plus people.",[["c","Humanity",2018,0,[],0],["c","Family, community and festivals",2014,0,[],1],["c","Maps and directions",2014,0,[],1],["c","Our country",2014,0,[],1],["c","Indian history: early civilizations to the freedom struggle",2019,0,[],1],["c","Geography: earth, climate and resources",2019,0,[],1],["c","Civics: government and democracy",2019,0,[],1],["c","Medieval and modern history",2022,0,[],1],["c","Contemporary world",2022,0,[],1],["c","Economics: development and sectors",2022,0,[],1],["c","Resources and development",2024,0,[],1],["c","Democratic politics",2024,0,[],1],["c","Money, credit and consumer rights",2024,0,[],1]]]
+];
+const KE=[["mech","calc","Calculus and variational methods"],["mech","therm","Energy and heat"],["mech","em","Forces and fields"],["mech","rel","Newton’s gravity, then relativity"],["mech","sim","The collision engine: physics as code"],["mech","geo","The geometry of motion"],["em","calc","Vector calculus and Maxwell’s equations"],["em","quantum","Quantum electrodynamics"],["em","rel","Relativity began with Maxwell’s equations"],["em","elec","Circuits are applied electromagnetism"],["quantum","la","Linear algebra and operators"],["quantum","rel","Quantum field theory joins the two"],["quantum","pchem","Atomic structure and orbitals"],["quantum","alg","Symmetry groups and SU(3)"],["rel","la","Tensors and the field equations"],["rel","geo","Spacetime geometry"],["therm","pchem","Enthalpy, entropy and equilibrium"],["therm","stat","The statistics of many particles"],["therm","robot","Thermal control with PID"],["pchem","elec","Batteries and electrochemistry"],["pchem","ichem","Bonding and periodic trends"],["pchem","ochem","Reaction mechanisms and rates"],["ichem","ochem","Carbon among the elements"],["bio","ochem","Biomolecules"],["calc","la","Vector calculus and matrices"],["calc","stat","Integrals behind distributions"],["calc","sim","Numerical methods"],["alg","sec","Group theory sits under cryptography"],["nt","sec","Modular arithmetic and encryption"],["nt","alg","Rings, fields and primes"],["nt","algo","Counting and complexity"],["stat","ai","Statistics and regression"],["la","ai","Linear algebra under neural networks"],["la","sim","Vectors and matrices in a simulation"],["algo","stat","Stochastic algorithms and randomness"],["geo","vid","Perspective and 3D geometry"],["geo","sim","Depth on a flat screen"],["elec","emb","Circuits become boards"],["emb","prog","Arduino, ESP, Raspberry Pi"],["emb","robot","Motors, sensors and control"],["cad","emb","Housings for the electronics"],["cad","vid","Modelling before making"],["prog","web","Code that runs in the browser"],["prog","ai","Python and models"],["prog","sys","Languages run on systems"],["prog","algo","Algorithms in every language"],["prog","lang","Interpreters and compilers"],["prog","sim","Simulation is code"],["sec","web","NGINX and Node.js services"],["sec","sys","Hardening the machine underneath"],["digital","web","Figma, graphics, design"],["digital","prog","Creative coding and games"],["sound","prog","Procedural audio is code"],["draw","digital","From pencil to pixels"],["vid","digital","Compositing and illustration"],["write","digital","Magazine layout"],["write","calc","Explaining calculus"],["write","soc","History and argument"]].map(e=>['k-'+e[0],'k-'+e[1],e[2]]);
+const YMIN=2009,YMAX=2026;
+const K={};
+FIELDS.forEach(f=>{K[f[0]]={id:f[0],t:'f',n:f[1],sn:f[1],s:f[2],ch:[],it:[],nb:[]}});
+SUBS.forEach(s=>{K[s[0]]={id:s[0],t:'s',f:s[1],sn:s[2],n:s[3],s:s[4],it:s[5],nb:[]};K[s[1]].ch.push(s[0])});
+const yy=t=>t[2]||YMAX;/* undated items count as present only at the latest year */
+const KSUB=SUBS.map(s=>s[0]),KFIELD=FIELDS.map(f=>f[0]);
+KSUB.forEach(k=>{const d=K[k];d.first=Math.min(...d.it.map(yy));d.pr={};d.it.forEach(t=>(t[4]||[]).forEach(p=>{d.pr[p]=(d.pr[p]||0)+1}))});
+KFIELD.forEach(k=>{const d=K[k];d.first=Math.min(...d.ch.map(c=>K[c].first));d.pr={};d.ch.forEach(c=>{for(const p in K[c].pr)d.pr[p]=(d.pr[p]||0)+K[c].pr[p]})});
+KE.forEach(e=>{K[e[0]].nb.push([e[1],e[2]]);K[e[1]].nb.push([e[0],e[2]]);const fa=K[e[0]].f,fb=K[e[1]].f;if(fa!==fb){K[fa].nb.push([e[1],e[2]]);K[fb].nb.push([e[0],e[2]])}});
+function kstate(k,Y){
+  const d=K[k];
+  if(d.t==='f'){const s={on:false,c:0,t:0,p:0};d.ch.forEach(c=>{const x=kstate(c,Y);if(x.on)s.on=true;s.c|=x.c;s.t|=x.t;s.p|=x.p});return s}
+  const s={on:d.first<=Y,c:0,t:0,p:0};d.it.forEach(t=>{if(yy(t)<=Y)s[t[0]]=1});return s}
+/* time units: year, school grade (grade 0 in 2014), or my age (3 in 2012) */
+let UNIT='year';try{const u=localStorage.getItem('tunit');if(u==='year'||u==='grade'||u==='age')UNIT=u}catch(e){}
+const uval=y=>UNIT==='grade'?y-2014:UNIT==='age'?y-2009:y;
+const ustr=y=>UNIT==='grade'?(y<2014?'Before school':'Grade '+(y-2014)):UNIT==='age'?'Age '+(y-2009):''+y;
+function urange(a,b){
+  if(!b||b===a)return ustr(a);
+  if(UNIT==='year')return a+'–'+String(b).slice(2);
+  if(UNIT==='grade')return (a<2014?'Before school':'Grade '+(a-2014))+'–'+(b<2014?'before school':(a<2014?'Grade ':'')+(b-2014));
+  return 'Age '+(a-2009)+'–'+(b-2009)}
+const tyear=t=>t[2]?urange(t[2],t[3]):'—';
+function ktext(k){const d=K[k];if(d.t==='f')return (d.n+' '+d.ch.map(ktext).join(' ')).toLowerCase();return (d.n+' '+d.it.map(t=>t[1]+' '+(t[4]||[]).map(p=>P[p].n).join(' ')).join(' ')).toLowerCase()}
+function build(id){
+  if(K[id])return buildK(id);
+  const d=P[id],i=ORDER.indexOf(id);
+  const prev=P[ORDER[mod(i-1)]],next=P[ORDER[mod(i+1)]];
+  function mod(x){return (x+ORDER.length)%ORDER.length}
+  return '<div class="dh"><div class="rh" style="margin:0;flex:1"><span class="nm">Project '+(i+1)+' / '+ORDER.length+'</span><span class="ref">'+esc(d.s)+(d.y?' · '+esc(d.y):'')+'</span></div><span style="display:flex;gap:.5rem">'+(backId&&K[backId]?'<button class="x" type="button" data-go="'+backId+'">← '+esc(K[backId].n)+'</button>':'')+'<button class="x" type="button" data-close>Close</button></span></div>'
+  +'<h2 id="dim-t" style="margin-top:1.2rem">'+esc(d.n)+'</h2>'
+  +'<p class="dq">'+esc(d.q)+'</p>'
+  +'<div class="dg"><div><h3 class="k">What it is</h3><p>'+esc(d.w)+'</p>'
+  +'<h3 class="k">Under the hood</h3><ul class="uh">'+d.uh.map(x=>'<li><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></li>').join('')+'</ul>'
+  +'<h3 class="k">What it taught me</h3><ul class="lt">'+d.lt.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
+  +'<div><h3 class="k">Stack, top to bottom</h3><ol class="layers">'+d.ly.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+  +'<h3 class="k">Built with</h3><ul class="chips">'+d.st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
+  +(d.ln.length?'<h3 class="k">Source</h3><div class="dlinks">'+d.ln.map(x=>'<a href="'+esc(x[1])+'">'+esc(x[0])+' →</a>').join('')+'</div>':'')
+  +'</div></div>'
+  +'<div class="dn"><button class="x" type="button" data-go="'+ORDER[mod(i-1)]+'" aria-label="Previous project: '+esc(prev.n)+'">← '+esc(prev.n)+'</button><button class="x" type="button" data-go="'+ORDER[mod(i+1)]+'" aria-label="Next project: '+esc(next.n)+'">'+esc(next.n)+' →</button></div>';
+}
+function kglyph(s,sc){
+  /* dot = conceptual, ring = theoretical, spark = built something */
+  return '<circle class="rt'+(s.t?' on':'')+'" r="'+11*sc+'"/><circle class="rc'+(s.c?' on':'')+'" r="'+4.6*sc+'"/>'+(s.p?'<circle class="rp" cx="'+9*sc+'" cy="'+-9*sc+'" r="'+3.3*sc+'"/>':'');
+}
+const lvNames=s=>LV.filter(l=>s[l[0]]).map(l=>l[1].toLowerCase()).join(', ')||'not started';
+function pjbtns(d){return Object.keys(d.pr).length?'<h3 class="k">Projects</h3><div class="tps">'+Object.keys(d.pr).map(p=>'<button class="pj" type="button" data-p="'+p+'" aria-label="Open project '+esc(P[p].n)+'">'+esc(P[p].n)+'</button>').join('')+'</div>':''}
+function nbhtml(d,title){
+  const nb=d.nb.slice().sort((a,b)=>K[a[0]].first-K[b[0]].first);
+  return nb.length?'<h3 class="k">'+title+'</h3><ul class="rel" data-fold="3">'+nb.map((n,i)=>'<li'+(i>=3?' data-h':'')+'>'+esc(K[n[0]].n)+'<br><span class="nt">'+esc(n[1])+'</span><br><button class="pj" type="button" data-go="'+n[0]+'" aria-label="Open '+esc(K[n[0]].n)+'">Open →</button></li>').join('')+'</ul>'+(nb.length>3?FOLD('Show more','Show fewer'):''):'';
+}
+const FOLD=(m,l)=>'<button class="fold-btn" type="button" aria-expanded="false" data-more="'+m+'" data-less="'+l+'">'+m+'</button>';
+const rows=(a,n)=>a.slice().sort((x,y)=>yy(x)-yy(y)).map((t,i)=>'<li class="tp"'+(n&&i>=n?' data-h':'')+'><span><span class="yr">'+esc(tyear(t))+'</span>'+esc(t[1])+'</span>'+((t[4]||[]).length?'<span class="tps">'+t[4].map(p=>'<button class="pj" type="button" data-p="'+p+'" aria-label="Open project '+esc(P[p].n)+'">'+esc(P[p].n)+'</button>').join('')+'</span>':'')+'</li>').join('');
+function buildK(id){
+  const d=K[id];
+  if(d.t==='f'){
+    return '<div class="dh"><div class="rh" style="margin:0;flex:1"><span class="nm">Field</span><span class="ref">'+d.ch.length+' subfields</span></div><button class="x" type="button" data-close>Close</button></div>'
+    +'<h2 id="dim-t" style="margin-top:1.2rem">'+esc(d.n)+'</h2><p class="dq">'+esc(d.s)+'</p>'
+    +'<div class="dg"><div><h3 class="k">Subfields</h3><ul class="sfl">'+d.ch.map(c=>{const e=K[c],s=kstate(c,YMAX);return '<li><button class="sfr" type="button" data-go="'+c+'"><svg viewBox="-16 -16 32 32" width="30" height="30" aria-hidden="true" class="gl2">'+kglyph(s,1.1)+'</svg><span><b>'+esc(e.n)+'</b><span class="kd">'+lvNames(s)+'</span></span></button></li>'}).join('')+'</ul></div>'
+    +'<div>'+nbhtml(d,'Reaches into')+pjbtns(d)+'</div></div>';
+  }
+  const f=K[d.f];
+  const levels=LV.map(l=>{
+    const items=d.it.filter(t=>t[0]===l[0]);
+    if(!items.length)return '<section class="lv none"><div class="lvh"><span class="lvn">'+l[1]+'</span><span class="lvy">not yet</span></div></section>';
+    const lo=Math.min(...items.map(t=>t[2])),hi=Math.max(...items.map(t=>t[3]||t[2]));
+    return '<section class="lv"><div class="lvh"><span class="lvn">'+l[1]+'</span><span class="lvy">'+esc(urange(lo,hi))+'</span></div><p class="lvd">'+l[2]+'</p><ul class="tl" data-fold="4">'+rows(items,4)+'</ul>'+(items.length>4?FOLD('Show more','Show fewer'):'')+'</section>';
+  }).join('');
+  return '<div class="dh"><div class="rh" style="margin:0;flex:1"><span class="nm">Subfield</span><span class="ref">'+esc(f.n)+'</span></div><button class="x" type="button" data-close>Close</button></div>'
+  +'<h2 id="dim-t" style="margin-top:1.2rem">'+esc(d.n)+'</h2><p class="dq">'+esc(d.s)+'</p>'
+  +'<div class="dg"><div><h3 class="k">Depth</h3><div class="ladder">'+levels+'</div></div>'
+  +'<div><h3 class="k">Part of</h3><button class="pj" type="button" data-go="'+f.id+'">'+esc(f.n)+' →</button>'+nbhtml(d,'Connects to')+pjbtns(d)+'</div></div>';
+}
+/* knowledge room: a radial map. Fields near the centre, subfields branching outward, bundled links between them. */
+(()=>{
+const host=document.getElementById('kgraph'),list=document.getElementById('klist'),q=document.getElementById('kq'),clr=document.getElementById('kclear'),cnt=document.getElementById('kcount'),sl=document.getElementById('kyr'),out=document.getElementById('kyo'),play=document.getElementById('kplay'),info=document.getElementById('kinfo'),unitEl=document.getElementById('kunit');
+if(!host)return;
+const ALL=KFIELD.concat(KSUB);let nodes={},items={},edges=[],spokes=[],mob=false;
+function draw(){
+mob=matchMedia('(max-width:700px)').matches;
+const W=mob?720:1000,H=mob?1000:600,CX=W/2,CY=H/2,SX=mob?.9:1.5,SY=mob?1.7:1,RF=80;
+const pol=(a,r)=>[CX+SX*r*Math.cos(a*Math.PI/180),CY+SY*r*Math.sin(a*Math.PI/180)];
+/* each field owns an angular sector sized by how many subfields it has */
+const wts=KFIELD.map(f=>K[f].ch.length+1.5),tot=wts.reduce((a,b)=>a+b,0);
+let ang=-90-wts[0]/tot*180;
+KFIELD.forEach((f,i)=>{
+  const sw=wts[i]/tot*360,mid=ang+sw/2,d=K[f],m=d.ch.length;
+  d.x=pol(mid,RF)[0];d.y=pol(mid,RF)[1];d.a=mid;
+  d.ch.forEach((c,j)=>{const a=mid+(j-(m-1)/2)*(sw*.82/m),r=[218,218,[190,240,190][j%3],[180,240,205,265][j%4],[180,240,200,260,190][j%5],[172,224,276][j%3],[172,224,276][j%3]][Math.min(m,6)],p=pol(a,r),e=K[c];e.x=p[0];e.y=p[1];e.a=a});
+  ang+=sw;
+});
+const bend=(a,b,k)=>{const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,t=K[a.id].f===K[b.id].f?.22:.5;return 'M'+a.x.toFixed(1)+' '+a.y.toFixed(1)+' Q'+(mx+(CX-mx)*t).toFixed(1)+' '+(my+(CY-my)*t).toFixed(1)+' '+b.x.toFixed(1)+' '+b.y.toFixed(1)};
+let svg='<svg id="kg" class="'+(mob?'mob':'')+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Radial map of what I know. Fields sit near the centre and branch outward into subfields.">';
+svg+='<g class="spg">'+KFIELD.map(f=>'<line class="sp" data-a="hub" data-b="'+f+'" x1="'+CX+'" y1="'+CY+'" x2="'+K[f].x.toFixed(1)+'" y2="'+K[f].y.toFixed(1)+'"/>'+K[f].ch.map(c=>'<line class="sp" data-a="'+f+'" data-b="'+c+'" x1="'+K[f].x.toFixed(1)+'" y1="'+K[f].y.toFixed(1)+'" x2="'+K[c].x.toFixed(1)+'" y2="'+K[c].y.toFixed(1)+'"/>').join('')).join('')+'</g>';
+svg+='<g class="eg">'+KE.map(e=>'<path class="ed" data-a="'+e[0]+'" data-b="'+e[1]+'" d="'+bend(K[e[0]],K[e[1]])+'"/>').join('')+'</g>';
+svg+='<circle class="hub" cx="'+CX+'" cy="'+CY+'" r="3"/>';
+function node(k,cls,sc){
+  const d=K[k],dx=d.x-CX,side=Math.abs(dx)<(mob?22:34)?0:dx>0?1:-1,rr=(cls==='fd'?13:10)*sc;
+  const lx=side*(rr+7),ly=side?4:(d.y>CY?rr+14:-rr-6),an=side>0?'start':side<0?'end':'middle';
+  return '<g class="nd '+cls+'" data-k="'+k+'" transform="translate('+d.x.toFixed(1)+' '+d.y.toFixed(1)+')" tabindex="-1" role="button" aria-haspopup="dialog"><circle class="hit" r="'+(mob?(cls==='fd'?34:28):(cls==='fd'?22:17))+'"/><g class="gl"></g><text class="lb" x="'+lx+'" y="'+ly+'" text-anchor="'+an+'">'+esc(cls==='fd'?d.n.toUpperCase():d.sn)+'</text></g>';
+}
+svg+='<g class="ng">'+KFIELD.map(f=>node(f,'fd',1.15)).join('')+KSUB.map(k=>node(k,'sb',.8)).join('')+'</g></svg>';
+host.innerHTML=svg;
+list.innerHTML=KFIELD.map(f=>'<li class="kfl"><button class="ki kif" type="button" data-k="'+f+'" aria-haspopup="dialog"><svg viewBox="-18 -18 36 36" width="34" height="34" aria-hidden="true" class="gl2"></svg><span><b>'+esc(K[f].n)+'</b></span></button><ul>'+K[f].ch.map(c=>'<li><button class="ki" type="button" data-k="'+c+'" aria-haspopup="dialog"><svg viewBox="-16 -16 32 32" width="28" height="28" aria-hidden="true" class="gl2"></svg><span><b>'+esc(K[c].n)+'</b><span class="kd"></span></span></button></li>').join('')+'</ul></li>').join('');
+nodes={};items={};
+host.querySelectorAll('.nd').forEach(n=>{nodes[n.dataset.k]={el:n,gl:n.querySelector('.gl')}});
+list.querySelectorAll('.ki').forEach(b=>{items[b.dataset.k]={el:b,gl:b.querySelector('.gl2'),kd:b.querySelector('.kd')}});
+edges=[...host.querySelectorAll('.ed')];spokes=[...host.querySelectorAll('.sp')];
+}
+draw();
+let Y=YMAX,term='',timer=0,sig={},tabK=KFIELD[0],lit=null;
+matchMedia('(max-width:700px)').addEventListener('change',()=>{draw();sig={};paint();hover(null);if(window.mapRelayout)window.mapRelayout(true)});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const on=k=>kstate(k,Y).on;
+function setTab(k){if(tabK&&nodes[tabK])nodes[tabK].el.tabIndex=-1;tabK=k;if(nodes[k])nodes[k].el.tabIndex=0}
+function paint(){
+  let nh=0,live=0;
+  ALL.forEach(k=>{
+    const s=kstate(k,Y),n=nodes[k],it=items[k],sc=K[k].t==='f'?1.15:.8,sg=s.on+''+s.c+s.t+s.p;
+    if(sig[k]!==sg){sig[k]=sg;n.gl.innerHTML=kglyph(s,sc);if(it)it.gl.innerHTML=kglyph(s,K[k].t==='f'?1.15:1.1)}
+    n.el.classList.toggle('gone',!s.on);
+    if(it){const li=it.el.parentNode;li.classList.toggle('gone',!s.on);it.el.disabled=!s.on;if(it.kd)it.kd.textContent='since '+ustr(K[k].first)}
+    n.el.setAttribute('aria-label',K[k].n+(s.on?', '+lvNames(s):', not started yet'));
+    if(!s.on&&tabK===k)tabK=null;
+    if(K[k].t==='s'&&s.on)live++;
+    const hit=!!term&&s.on&&ktext(k).includes(term);if(hit&&K[k].t==='s')nh++;
+    n.el.classList.toggle('hit',hit);n.el.classList.toggle('off',!!term&&!hit);if(it)it.el.parentNode.classList.toggle('off',!!term&&!hit);
+  });
+  if(!tabK){const f=KFIELD.find(on);tabK=f;}
+  ALL.forEach(k=>{nodes[k].el.tabIndex=(k===tabK&&on(k))?0:-1});
+  edges.forEach(e=>e.classList.toggle('gone',!(on(e.dataset.a)&&on(e.dataset.b))));
+  spokes.forEach(e=>e.classList.toggle('gone',!on(e.dataset.b)));
+  out.textContent=ustr(Y);
+  sl.setAttribute('aria-valuetext',ustr(Y));
+  clr.hidden=!term;
+  cnt.textContent=term?(nh?nh+(nh===1?' match':' matches'):'Nothing matches that.'):'';
+}
+function hover(k){
+  lit=k;const onK=!!k;host.classList.toggle('hv',onK);
+  const near={};
+  if(k){const d=K[k];near[k]=1;d.nb.forEach(n=>{near[n[0]]=1});if(d.t==='f')d.ch.forEach(c=>{near[c]=1});else near[d.f]=1}
+  const edgeLit=e=>{if(!k)return false;const d=K[k];return d.t==='f'?(K[e.dataset.a].f===k||K[e.dataset.b].f===k):(e.dataset.a===k||e.dataset.b===k)};
+  edges.forEach(e=>e.classList.toggle('lit',edgeLit(e)));
+  spokes.forEach(e=>{const a=e.dataset.a,b=e.dataset.b;let l=false;if(k){const d=K[k];l=d.t==='f'?(a===k||b===k):(b===k||(a!=='hub'&&b===k)||b===d.f)}e.classList.toggle('lit',l)});
+  ALL.forEach(o=>nodes[o].el.classList.toggle('nbr',onK&&!!near[o]));
+  if(!k){info.textContent=matchMedia('(hover:none)').matches?'Tap a node to open it.':'Hover or focus a node to see its links. Enter opens it.';return}
+  const d=K[k],s=kstate(k,Y);
+  if(mob){info.innerHTML=esc(d.n)+' <button class="pj" type="button" data-k="'+k+'">Open</button>';return}
+  info.textContent=d.n+' · '+lvNames(s)+(d.t==='f'?' · '+d.ch.length+' subfields':' · connects to '+d.nb.map(n=>K[n[0]].sn).join(', '));
+}
+host.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const n=e.target.closest('.nd');if(n&&!n.classList.contains('gone'))hover(n.dataset.k)});
+host.addEventListener('pointerout',e=>{const r=e.relatedTarget;if(!r||!r.closest||!r.closest('.nd'))hover(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.nd')?document.activeElement.dataset.k:null)});
+host.addEventListener('focusin',e=>{const n=e.target.closest&&e.target.closest('.nd');if(n){setTab(n.dataset.k);hover(n.dataset.k)}});
+host.addEventListener('focusout',()=>hover(null));
+/* keyboard: left/right go around, up goes toward the centre, down goes outward, C cycles through links */
+let armed=null;
+host.addEventListener('click',e=>{const n=e.target.closest('.nd');if(!mob||!n||n.classList.contains('gone'))return;const k=n.dataset.k;if(armed!==k){armed=k;e.stopPropagation();e.preventDefault();hover(k)}else armed=null},true);
+const cyc={};
+function focusK(k){const n=nodes[k];if(n){setTab(k);n.el.focus()}}
+host.addEventListener('keydown',e=>{
+  const n=e.target.closest&&e.target.closest('.nd');if(!n)return;
+  const k=n.dataset.k,d=K[k],key=e.key;
+  if(key==='Tab'||key==='Escape')return;
+  e.stopPropagation();
+  const ring=(d.t==='f'?KFIELD:KSUB).filter(on),i=ring.indexOf(k);
+  if(key==='ArrowRight'||key==='ArrowDown'&&false){e.preventDefault();focusK(ring[(i+1)%ring.length])}
+  else if(key==='ArrowLeft'){e.preventDefault();focusK(ring[(i-1+ring.length)%ring.length])}
+  else if(key==='ArrowUp'){e.preventDefault();if(d.t==='s')focusK(d.f)}
+  else if(key==='ArrowDown'){e.preventDefault();if(d.t==='f'){const c=d.ch.filter(on);if(c.length)focusK(c[c.length>>1])}}
+  else if(key==='Home'){e.preventDefault();focusK(KFIELD.find(on))}
+  else if(key==='End'){e.preventDefault();const r=KSUB.filter(on);focusK(r[r.length-1])}
+  else if(key==='c'||key==='C'){e.preventDefault();const nb=d.nb.map(x=>x[0]).filter(on);if(nb.length){cyc[k]=((cyc[k]||0)+1)%nb.length;focusK(nb[cyc[k]])}}
+  else if(key==='Enter'||key===' '){e.preventDefault();n.dispatchEvent(new MouseEvent('click',{bubbles:true}))}
+});
+sl.addEventListener('input',()=>{stop();Y=+sl.value;paint();if(lit)hover(lit)});
+function stop(){clearInterval(timer);timer=0;play.textContent='Replay'}
+play.addEventListener('click',()=>{
+  if(timer){stop();return}
+  Y=YMIN;sl.value=Y;paint();play.textContent='Pause';
+  timer=setInterval(()=>{if(Y>=YMAX){stop();return}Y++;sl.value=Y;paint()},reduce?900:520);
+});
+q.addEventListener('input',()=>{term=q.value.trim().toLowerCase();paint()});
+clr.addEventListener('click',()=>{term='';q.value='';paint();q.focus()});
+q.addEventListener('keydown',e=>{if(e.key==='Escape'&&term){e.stopPropagation();clr.click()}});
+/* one tiny three-way control: years, school grades, or my age */
+function syncUnit(){unitEl.querySelectorAll('button').forEach(b=>{const a=b.dataset.u===UNIT;b.setAttribute('aria-checked',a?'true':'false');b.tabIndex=a?0:-1})}
+unitEl.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b)return;UNIT=b.dataset.u;try{localStorage.setItem('tunit',UNIT)}catch(err){}syncUnit();paint();KSUB.forEach(k=>{if(items[k].kd)items[k].kd.textContent='since '+ustr(K[k].first)})});
+unitEl.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();e.stopPropagation();
+  const us=['year','grade','age'],i=us.indexOf(UNIT),n=us[(i+(e.key==='ArrowRight'?1:2))%3];
+  const b=unitEl.querySelector('[data-u="'+n+'"]');b.click();b.focus();
+});
+syncUnit();hover(null);paint();
+if(window.mapRelayout)window.mapRelayout(true);
+})();
+function setHash(h){try{history.replaceState(null,'',h)}catch(e){}}
+function open(id,from,back){
+  if(!P[id]&&!K[id])return;
+  const first=!openId;
+  openId=id;if(first)trigger=from||document.activeElement;
+  backId=K[id]?null:(back||null);
+  dp.innerHTML=build(id);dp.scrollTop=0;
+  dim.hidden=false;root.classList.add('dimopen');
+  if(window.dimOnOpen)window.dimOnOpen();if(window.dimState)window.dimState(true);
+  if(first){dp.style.animation='none';void dp.offsetWidth;dp.style.animation=''}
+  dp.focus({preventScroll:true});
+  setHash(K[id]?'#'+id:'#p-'+id);
+}
+function close(){
+  if(!openId)return;
+  openId=null;dim.hidden=true;root.classList.remove('dimopen');
+  if(window.dimOnClose)window.dimOnClose();if(window.dimState)window.dimState(false);
+  setHash('#'+(window.dimRoom?window.dimRoom():'work'));
+  if(trigger&&trigger.focus&&document.contains(trigger)){try{trigger.focus({preventScroll:true})}catch(e){}}
+  trigger=null;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-p],[data-k]');
+  if(b){e.preventDefault();open(b.dataset.p||b.dataset.k,b,openId&&K[openId]?openId:null);return}
+  if(!openId)return;
+  if(e.target.closest('[data-close]')||e.target===dim){close();return}
+  const x=e.target.closest('[data-kx]');
+  if(x){dp.querySelectorAll('details.br').forEach(d=>{d.open=x.dataset.kx==='1'});return}
+  const g=e.target.closest('[data-go]');if(g)open(g.dataset.go);
+});
+document.addEventListener('keydown',e=>{
+  if(!openId)return;
+  if(e.key==='Escape'){e.preventDefault();close();return}
+  if(e.key==='Tab'){
+    const f=[...dp.querySelectorAll('button,a[href],summary')].filter(x=>!x.disabled);
+    if(!f.length){e.preventDefault();return}
+    const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===a||document.activeElement===dp)){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}
+  }
+});
+function fromHash(){
+  const h=location.hash.slice(1);
+  if(h.startsWith('p-')&&P[h.slice(2)]&&h.slice(2)!==openId){if(window.dimGoRoom)window.dimGoRoom('work');open(h.slice(2))}
+  else if(K[h]&&h!==openId){if(window.dimGoRoom)window.dimGoRoom('knowledge');open(h)}
+  else if(!h.startsWith('p-')&&!K[h]&&openId)close();
+}
+addEventListener('hashchange',fromHash);
+if(location.hash.startsWith('#p-')||location.hash.startsWith('#k-'))setTimeout(fromHash,0);
+})();
+
+/* ---- copy email ---- */
+(()=>{
+const b=document.getElementById('copy'),m=document.getElementById('mail');
+if(!b||!m)return;
+b.addEventListener('click',async()=>{
+  const txt=m.textContent.trim();
+  try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}
+  catch(e){const r=document.createRange();r.selectNodeContents(m);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
+  setTimeout(()=>{b.textContent='Copy'},1600);
+});
+})();
+
+/* ---- sparkbook: latest issues from GitHub ---- */
+(()=>{
+const list=document.getElementById('entries'),note=document.getElementById('ledger-note'),link=document.getElementById('ledger-link');
+if(!list)return;
+link.href='https://github.com/'+CONFIG.repo+'/issues';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function teaser(b){
+  if(!b)return '';
+  const lines=b.replace(/```[\s\S]*?```/g,' ').split(/\r?\n/);
+  for(let l of lines){
+    l=l.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^[\s>#*\-+\d.\[\]xX]+\s*/,'').replace(/[*_`~]/g,'').trim();
+    if(l){if(/\.(mp4|mov|webm|png|jpe?g|gif)\s*$/i.test(l))l=l.replace(/([.!?])(?=[A-Za-z]).*$/,'$1');return l.length>160?l.slice(0,160):l}
+  }
+  return '';
+}
+function fmt(d){try{return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}}
+function render(items){
+  if(!items.length){note.textContent='No entries yet.';return}
+  list.innerHTML=items.map(i=>{
+    const labs=i.l.map(x=>'<span class="lab"><i></i>'+esc(x.n)+'</span>').join('');
+    return '<li><a class="row" href="'+esc(i.u)+'"><span class="when">'+esc(fmt(i.d))+'</span><span class="main"><span class="line1"><b class="t">'+esc(i.t)+'</b>'+(labs?'<span class="labels">'+labs+'</span>':'')+'</span>'+(i.b?'<span class="teaser">'+esc(i.b)+'</span>':'')+'</span></a></li>';
+  }).join('');
+  note.remove();
+  if(window.mapRelayout)window.mapRelayout();
+}
+async function load(){
+  const key='ledger:'+CONFIG.repo;
+  try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Date.now()-c.t<6e5){render(c.d);return}}catch(e){}
+  try{
+    const r=await fetch('https://api.github.com/repos/'+CONFIG.repo+'/issues?state=all&per_page='+(CONFIG.count+8),{headers:{Accept:'application/vnd.github+json'}});
+    if(!r.ok)throw new Error(r.status);
+    const j=(await r.json()).filter(i=>!i.pull_request).slice(0,CONFIG.count).map(i=>({t:i.title,u:i.html_url,d:i.created_at,l:(i.labels||[]).map(x=>typeof x==='string'?{n:x}:{n:x.name,c:x.color}),b:teaser(i.body)}));
+    try{localStorage.setItem(key,JSON.stringify({t:Date.now(),d:j}))}catch(e){}
+    render(j);
+  }catch(e){}
+}
+setTimeout(load,1500);
+})();
+</script>
+<script>
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.fold-btn');if(!b)return;
+  const box=b.previousElementSibling,n=+box.dataset.fold,open=b.getAttribute('aria-expanded')!=='true';
+  [...box.children].forEach((c,i)=>{if(i>=n){if(open)c.removeAttribute('data-h');else c.setAttribute('data-h','')}});
+  b.setAttribute('aria-expanded',open?'true':'false');b.textContent=open?b.dataset.less:b.dataset.more;
+  if(window.mapRelayout)window.mapRelayout(true);
+});
+</script>
